@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VreDo Settings</title>
+<style>
+  body { font-family: -apple-system, Helvetica, Arial, sans-serif; background: #0b0d10; color: #e8eaee; margin: 0; padding: 24px; }
+  h1 { color: #ffd34e; font-size: 22px; }
+  label { display: block; margin: 18px 0 6px; font-size: 14px; color: #aab0bb; }
+  input, select { width: 100%; padding: 10px; font-size: 16px; border-radius: 8px; border: 1px solid #333a44; background: #171c22; color: #fff; box-sizing: border-box; }
+  button { margin-top: 20px; width: 100%; padding: 12px; font-size: 16px; border: none; border-radius: 8px; background: #ffd34e; color: #111; font-weight: bold; cursor: pointer; }
+  .hint { font-size: 12px; color: #7c838d; margin-top: 6px; }
+  #status { margin-top: 14px; font-size: 14px; min-height: 20px; }
+  .ok { color: #6fdc73; } .err { color: #ff7b72; }
+  a { color: #6fb7e8; }
+</style>
+</head>
+<body>
+<h1>VreDo — Weather settings</h1>
+
+<label for="source">Weather source</label>
+<select id="source">
+  <option value="0">Garmin (built-in)</option>
+  <option value="1">OpenWeatherMap (your own API key)</option>
+</select>
+
+<label for="apikey">OpenWeatherMap API key</label>
+<input id="apikey" type="text" placeholder="e.g. 0123456789abcdef..." autocomplete="off">
+<div class="hint">Get a free key at <a href="https://openweathermap.org/api" target="_blank">openweathermap.org/api</a>. The key is stored only on your phone and synced to your watch.</div>
+
+<button id="save">Save settings</button>
+<button id="test" style="background:#2a313a;color:#e8eaee;">Test API key &amp; fetch weather now</button>
+<div id="status"></div>
+
+<script>
+function saveProperty(key, value) {
+  try { if (window.garmin && garmin.setProperty) { garmin.setProperty(key, value); return; } } catch (e) {}
+  try { window.webkit.messageHandlers.garmin.postMessage({action: 'setProperty', key: key, value: value}); } catch (e) {}
+  try { window.location.href = 'garmin-connectiq://setProperty?key=' + encodeURIComponent(key) + '&value=' + encodeURIComponent(value); } catch (e) {}
+  localStorage.setItem('vredo_' + key, String(value));
+}
+function loadProperty(key, def) {
+  try { if (window.garmin && garmin.getProperty) { var v = garmin.getProperty(key); if (v !== null && v !== undefined) return v; } } catch (e) {}
+  var v = localStorage.getItem('vredo_' + key);
+  return v === null ? def : v;
+}
+
+var sourceEl = document.getElementById('source');
+var keyEl = document.getElementById('apikey');
+var statusEl = document.getElementById('status');
+sourceEl.value = String(loadProperty('weatherSource', '0'));
+keyEl.value = loadProperty('owmApiKey', '');
+
+document.getElementById('save').onclick = function () {
+  saveProperty('weatherSource', sourceEl.value);
+  saveProperty('owmApiKey', keyEl.value.trim());
+  statusEl.className = 'ok';
+  statusEl.textContent = 'Saved. It syncs to your watch on the next Garmin Connect sync.';
+};
+
+document.getElementById('test').onclick = function () {
+  var key = keyEl.value.trim();
+  if (!key) { statusEl.className = 'err'; statusEl.textContent = 'Enter your API key first.'; return; }
+  statusEl.className = '';
+  statusEl.textContent = 'Fetching weather for your phone location...';
+  navigator.geolocation.getCurrentPosition(function (pos) {
+    var url = 'https://api.openweathermap.org/data/2.5/weather?lat=' + pos.coords.latitude +
+              '&lon=' + pos.coords.longitude + '&units=metric&appid=' + encodeURIComponent(key);
+    fetch(url).then(function (r) {
+      if (!r.ok) { throw new Error('HTTP ' + r.status + (r.status === 401 ? ' — invalid API key' : '')); }
+      return r.json();
+    }).then(function (data) {
+      saveProperty('owmTemp', String(Math.round(data.main.temp)));
+      saveProperty('owmFeels', String(Math.round(data.main.feels_like)));
+      saveProperty('owmHumidity', String(data.main.humidity));
+      saveProperty('owmWind', String(Math.round(data.wind.speed * 3.6)));
+      saveProperty('owmPlace', String(data.name || ''));
+      saveProperty('owmCond', String(data.weather[0].main));
+      saveProperty('owmIcon', String(data.weather[0].icon));
+      saveProperty('owmUpdated', String(Math.floor(Date.now() / 1000)));
+      saveProperty('weatherSource', sourceEl.value);
+      saveProperty('owmApiKey', key);
+      statusEl.className = 'ok';
+      statusEl.textContent = 'OK — ' + data.name + ', ' + Math.round(data.main.temp) + '°C, ' + data.weather[0].main +
+                             '. Saved and will sync to the watch.';
+    }).catch(function (e) {
+      statusEl.className = 'err';
+      statusEl.textContent = 'Error: ' + e.message;
+    });
+  }, function () {
+    statusEl.className = 'err';
+    statusEl.textContent = 'Location permission denied — cannot fetch weather. Allow location access.';
+  });
+};
+</script>
+</body>
+</html>
