@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <iq:manifest xmlns:iq="http://www.garmin.com/xml/connectiq" version="3">
-    <iq:application id="6f7b4b50c8e34e7fa0f6a3e7d4a20001"
+    <iq:application id="7509afd4-61fd-4e8a-964b-2bba3ca0b108"
                     type="watchface"
                     name="@Strings.VreDo" launcherIcon="@Drawables.LauncherIcon"
                     entry="VreDoWatchFaceApp"

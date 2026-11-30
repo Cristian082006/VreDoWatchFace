@@ -5,6 +5,7 @@ using Toybox.Complications;
 using Toybox.Graphics;
 using Toybox.Math;
 using Toybox.Position;
+using Toybox.SensorHistory;
 using Toybox.System;
 using Toybox.Time;
 using Toybox.Time.Gregorian;
@@ -20,10 +21,12 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     var mSmallFont = null;
     var mTempFont = null;
     var mTimeFont = null;
+    var mDigitalFont = null;
     var mDateFont = null;
     var mDialFont = null;
     var mLocationFont = null;
     var mMetricFonts = null;
+    var mComplicationFont = null;
     var mBaseFonts = null;
     var mBaseFontSizes = null;
     var mScaledFonts = null;
@@ -33,20 +36,24 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     var mPositionCache = null;
     var mIsSmallDevice = false;
     var mScreenScale = 1.0;
-    var mConfiguredComplications = [null, null, null, null, null, null];
+    var mConfiguredComplications = [null, null, null, null, null, null, null, null, null, null];
     var mUseConfiguredComplications = false;
     var mComplicationCallbackRegistered = false;
     var mSelectedComplicationIdentifier = null;
+    var mPrecipWhen = null;
+    var mPrecipLabel = null;
 
     function initialize(editMode) {
         WatchFace.initialize();
         mEditMode = editMode;
         var faces = ["RobotoCondensedBold", "RobotoBold", "RobotoCondensedRegular", "RobotoRegular"];
         mValueFont = Graphics.getVectorFont({:face => faces, :size => 38});
+        mComplicationFont = Graphics.getVectorFont({:face => faces, :size => 48});
         mCompactFont = mValueFont;
         mSmallFont = Graphics.getVectorFont({:face => faces, :size => 32});
         mTempFont = Graphics.getVectorFont({:face => faces, :size => 70});
         mTimeFont = Graphics.getVectorFont({:face => faces, :size => 116});
+        mDigitalFont = Graphics.getVectorFont({:face => ["RobotoCondensedBold", "RobotoBold"], :size => 64});
         mDateFont = Graphics.getVectorFont({:face => faces, :size => 38});
         mDialFont = Graphics.getVectorFont({:face => faces, :size => 66});
         mLocationFont = Graphics.getVectorFont({:face => faces, :size => 38});
@@ -60,10 +67,11 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             Graphics.getVectorFont({:face => faces, :size => 18}),
             Graphics.getVectorFont({:face => faces, :size => 16})
         ];
-        mBaseFonts = [mValueFont, mSmallFont, mTempFont, mTimeFont, mDateFont, mDialFont, mLocationFont,
+        mBaseFonts = [mValueFont, mSmallFont, mTempFont, mTimeFont, mDigitalFont, mDateFont, mDialFont, mLocationFont,
+                      mComplicationFont,
                       mMetricFonts[0], mMetricFonts[1], mMetricFonts[2], mMetricFonts[3],
                       mMetricFonts[4], mMetricFonts[5], mMetricFonts[6], mMetricFonts[7]];
-        mBaseFontSizes = [38, 32, 70, 116, 38, 66, 38, 38, 34, 30, 26, 22, 20, 18, 16];
+        mBaseFontSizes = [38, 32, 70, 116, 64, 38, 66, 38, 48, 38, 34, 30, 26, 22, 20, 18, 16];
     }
 
     function onEnterSleep() { mLowPower = true; }
@@ -102,10 +110,13 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
 
     // Garmin supplies a cached weather snapshot; reread it every five minutes when the
     // watchface gets an update. The provider itself controls when that cache is refreshed.
+    var mWeatherUpdateTime = null;
+
     function getWeatherSnapshot() {
         var timer = System.getTimer();
         if (mWeatherRefreshTimer == null || timer < mWeatherRefreshTimer || timer - mWeatherRefreshTimer >= 300000) {
             mWeatherCache = Weather.getCurrentConditions();
+            mWeatherUpdateTime = Time.now();
             var positionInfo = Position.getInfo();
             mPositionCache = positionInfo == null ? null : positionInfo.position;
             mWeatherRefreshTimer = timer;
@@ -113,31 +124,25 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         return mWeatherCache;
     }
 
+    function weatherUpdateText() {
+        if (mWeatherUpdateTime == null) { return null; }
+        var i = Gregorian.info(mWeatherUpdateTime, Time.FORMAT_SHORT);
+        return "upd " + i.hour.format("%02d") + ":" + i.min.format("%02d");
+    }
+
     function drawAnalogFace(dc, cx, cy, clock, weather, lowPower) {
         var face = lowPower ? Graphics.COLOR_BLACK : 0x07090B;
         var ink = lowPower ? 0x777D82 : 0xF2F4F5;
         var accent = lowPower ? 0x777D82 : 0xD6B641;
+        var digitalTimeEnabled = settingBoolean("showDigitalTime", false);
         dc.setColor(face, face);
         dc.clear();
-        dc.setColor(lowPower ? 0x45494C : 0x30363B, Graphics.COLOR_TRANSPARENT);
-        dc.drawCircle(cx, cy, 219);
-        dc.drawCircle(cx, cy, 207);
 
-        // Move the minute track inward to clear a larger outer ring for the numerals.
-        for (var i = 0; i < 60; i += 1) {
-            // The date box replaces the three o'clock hour marker.
-            if (i == 15) { continue; }
-            var angle = (i * 6 - 90) * Math.PI / 180.0;
-            var inner = i % 5 == 0 ? 159 : 168;
-            var x1 = cx + Math.cos(angle) * inner;
-            var y1 = cy + Math.sin(angle) * inner;
-            var x2 = cx + Math.cos(angle) * 177;
-            var y2 = cy + Math.sin(angle) * 177;
-            dc.setColor(i % 5 == 0 ? accent : (lowPower ? 0x55595D : 0x667078), Graphics.COLOR_TRANSPARENT);
-            dc.drawLine(x1, y1, x2, y2);
+        drawDialNumbers(dc, cx, cy, ink, digitalTimeEnabled);
+        if (settingBoolean("showDate", true)) {
+            // Small framed date at the right edge of the display, in both modes.
+            drawDateBox(dc, lowPower, ink, accent, dc.getWidth() - 174);
         }
-        drawDialNumbers(dc, cx, cy, ink);
-        drawDateBox(dc, lowPower, ink, accent);
 
         // Keep hand endpoints ready, then draw the hands over the information below.
         var minuteAngle = (clock.min * 6 - 90) * Math.PI / 180.0;
@@ -148,15 +153,20 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         var hourY = cy + Math.sin(hourAngle) * 91;
         var seconds = System.getClockTime().sec;
         var secondAngle = (seconds * 6 - 90) * Math.PI / 180.0;
-        var digitalTimeEnabled = settingBoolean("showDigitalTime", false);
 
-        var monitor = ActivityMonitor.getInfo();
-        var heartRate = latestHeartRate();
-        var stats = System.getSystemStats();
+        var values = buildMetricValues();
+        var icons = metricIcons();
+        var allTexts = topComplicationTexts(values);
+        var bottomTexts = bottomComplicationTexts(values, icons);
+        for (var bi = 0; bi < bottomTexts.size(); bi += 1) { allTexts.add(bottomTexts[bi]); }
+        // One shared font size for the top weather details and the bottom complications.
+        // Same fixed size as the sunrise/sunset complication (mValueFont) for all 10
+        // complications, drawn strictly equal in every slot.
+        var uniformFont = mValueFont;
         drawWeatherCenter(dc, cx, 154, weather, lowPower, ink, accent);
-        drawWeatherDetails(dc, weather, lowPower, ink);
+        drawWeatherDetails(dc, weather, lowPower, ink, values, icons, uniformFont);
         drawNextSunEvent(dc, weather, lowPower, ink);
-        drawBottomMetrics(dc, lowPower, ink);
+        drawBottomMetrics(dc, lowPower, ink, values, icons, uniformFont);
         drawBottomLocation(dc, weather, lowPower, ink);
         if (!digitalTimeEnabled) {
             dc.setColor(lowPower ? 0x777D82 : 0xD7D9E1, Graphics.COLOR_TRANSPARENT);
@@ -170,7 +180,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         if (digitalTimeEnabled) {
             var digital = clock.hour.format("%02d") + ":" + clock.min.format("%02d");
             dc.setColor(lowPower ? ink : accent, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(76, 240, mDateFont, digital, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+            dc.drawText(6, 240, mDigitalFont, digital, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
         }
         if (!digitalTimeEnabled) {
             dc.setColor(accent, accent);
@@ -178,11 +188,150 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         }
     }
 
-    function drawDialNumbers(dc, cx, cy, color) {
+
+    function bodyBatteryText() {
+        try {
+            var it = SensorHistory.getBodyBatteryHistory({:period => 20, :order => SensorHistory.ORDER_NEWEST_FIRST});
+            var sample = it.next();
+            if (sample == null) { return "--"; }
+            return value(sample.data, "--");
+        } catch (e) {
+            return "--";
+        }
+    }
+
+    function spo2Text() {
+        try {
+            var it = SensorHistory.getOxygenSaturationHistory({:period => 20, :order => SensorHistory.ORDER_NEWEST_FIRST});
+            var sample = it.next();
+            if (sample == null) { return "--%"; }
+            return value(sample.data, "--") + "%";
+        } catch (e) {
+            return "--%";
+        }
+    }
+
+
+    function vo2maxText() {
+        var profile = UserProfile.getProfile();
+        if (profile == null) { return "--"; }
+        var v = profile.vo2maxRunning;
+        if (v == null) { v = profile.vo2maxCycling; }
+        return v == null ? "--" : v.format("%d");
+    }
+
+    function precipConditionLabel(c) {
+        if (c == Weather.CONDITION_RAIN || c == Weather.CONDITION_HEAVY_RAIN || c == Weather.CONDITION_LIGHT_RAIN ||
+            c == Weather.CONDITION_SHOWERS || c == Weather.CONDITION_DRIZZLE) { return "Rain"; }
+        if (c == Weather.CONDITION_SNOW || c == Weather.CONDITION_HEAVY_SNOW || c == Weather.CONDITION_LIGHT_SNOW ||
+            c == Weather.CONDITION_FLURRIES) { return "Snow"; }
+        if (c == Weather.CONDITION_SLEET || c == Weather.CONDITION_WINTRY_MIX || c == Weather.CONDITION_RAIN_SNOW) { return "Sleet"; }
+        if (c == Weather.CONDITION_HAIL) { return "Hail"; }
+        if (c == Weather.CONDITION_FREEZING_RAIN) { return "FrzRain"; }
+        return null;
+    }
+
+    function precipForecastInfo() {
+        // 1) What is happening right now, 2) hourly forecast for the next 48h,
+        // 3) daily forecast up to 14 days ahead (e.g. "Snow in 8z").
+        var none = {:label => "None", :when => null};
+        var current = getWeatherSnapshot();
+        if (current != null && current.condition != null) {
+            var label = precipConditionLabel(current.condition);
+            if (label != null) { return {:label => label, :when => "acum"}; }
+        }
+        var now = Time.now();
+        var hourly = Weather.getHourlyForecast();
+        if (hourly != null) {
+            var horizon = now.add(new Time.Duration(2 * Gregorian.SECONDS_PER_DAY));
+            for (var i = 0; i < hourly.size(); i += 1) {
+                var hour = hourly[i];
+                if (hour == null || hour.condition == null) { continue; }
+                if (hour.forecastTime != null && !hour.forecastTime.greaterThan(now)) { continue; }
+                if (hour.forecastTime != null && hour.forecastTime.greaterThan(horizon)) { break; }
+                var lbl = precipConditionLabel(hour.condition);
+                if (lbl != null) {
+                    var when = "acum";
+                    if (hour.forecastTime != null) {
+                        var hours = Math.floor((hour.forecastTime.value() - now.value()) / 3600);
+                        if (hours <= 0) { when = "acum"; }
+                        else if (hours < 24) { when = "in " + hours.format("%d") + "h"; }
+                        else { when = "in " + Math.round(hours / 24.0).format("%d") + "z"; }
+                    }
+                    return {:label => lbl, :when => when};
+                }
+            }
+        }
+        var daily = Weather.getDailyForecast();
+        if (daily != null) {
+            var dayHorizon = now.add(new Time.Duration(14 * Gregorian.SECONDS_PER_DAY));
+            for (var d = 0; d < daily.size(); d += 1) {
+                var day = daily[d];
+                if (day == null) { continue; }
+                var ft = day.forecastTime;
+                if (ft == null || !ft.greaterThan(now)) { continue; }
+                if (ft.greaterThan(dayHorizon)) { break; }
+                var dlbl = day.condition == null ? null : precipConditionLabel(day.condition);
+                var chance = day.precipitationChance;
+                if (dlbl == null && (chance == null || chance < 50)) { continue; }
+                if (dlbl == null) { dlbl = "Rain"; }
+                var days = Math.round((ft.value() - now.value()) / 86400.0);
+                if (days < 1) { days = 1; }
+                return {:label => dlbl, :when => "in " + days.format("%d") + "z"};
+            }
+        }
+        return current != null && current.condition != null ? none : {:label => "--", :when => null};
+    }
+
+    function precipForecastText() {
+        return precipForecastInfo()[:label];
+    }
+
+    function precipIconKind(label) {
+        if (label == "Rain") { return 8; }
+        if (label == "Snow") { return 9; }
+        if (label == "Sleet") { return 10; }
+        if (label == "Hail") { return 11; }
+        if (label == "FrzRain") { return 12; }
+        return -1;
+    }
+
+    function complicationIcon(metricIndex, icon) {
+        if (metricIndex == 32) { return -1; } // VO2max: value + small label, no icon
+        if (metricIndex == 33 && mPrecipLabel != null) {
+            var k = precipIconKind(mPrecipLabel);
+            if (k >= 0) { return k; }
+            return 14; // "None"/"--": plain cloud, no drops
+        }
+        return icon;
+    }
+
+    function complicationSubtitle(metricIndex) {
+        // Only the precipitation forecast carries a secondary line ("in 5h", "in 2z", "acum").
+        if (metricIndex == 33 && mPrecipWhen != null) { return mPrecipWhen; }
+        if (metricIndex == 32) { return "vo2max"; }
+        return null;
+    }
+
+
+    function weekOfYearText() {
+        var info = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
+        var days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+        var y = info.year;
+        if ((y % 4 == 0 && y % 100 != 0) || y % 400 == 0) { days[1] = 29; }
+        var doy = info.day;
+        for (var m = 0; m < info.month - 1; m += 1) { doy += days[m]; }
+        var week = Math.floor(doy / 7.0) + 1;
+        return "WK" + week.format("%02d");
+    }
+
+    function drawDialNumbers(dc, cx, cy, color, digitalMode) {
         var numbers = ["12", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"];
-        var radius = 190;
+        // Push the numerals to the display edge: center radius minus half the font size.
+        var radius = cx - 33;
         for (var i = 0; i < numbers.size(); i += 1) {
-            if (i == 3) { continue; }
+            // 3 is replaced by the date box; in digital mode 9 is left out so the time can hug the left edge.
+            if (i == 3 || (digitalMode && i == 9)) { continue; }
             var angle = (i * 30 - 90) * Math.PI / 180.0;
             var x = cx + Math.cos(angle) * radius;
             var y = cy + Math.sin(angle) * radius;
@@ -195,14 +344,21 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         drawMetricValue(dc, x + 3, y, 94, 46, icon, text, textColor, iconColor);
     }
 
-    function drawBottomMetrics(dc, lowPower, color) {
+    function metricIcons() {
+        // câte o iconiță unică per metrică (33 = dinamic 8-12/14, 32 = fără icon)
+        return [0, 1, 5, 4, 7, 6, 17, 18, 14, 19, 16, 13, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 2, 31, 3, 32, 33, 34, 35, 15, 36, -1, 14, 37, 38];
+    }
+
+    function buildMetricValues() {
+        var precipInfo = precipForecastInfo();
+        mPrecipWhen = precipInfo[:when];
+        mPrecipLabel = precipInfo[:label];
         var monitor = ActivityMonitor.getInfo();
         var heartRate = latestHeartRate();
         var altitude = latestElevation();
         var stats = System.getSystemStats();
         var activeMinutes = monitor.activeMinutesWeek;
-        var weeklyMinutes = activeMinutes == null ? "--m" : activeMinutes.total.format("%d") + "m";
-        var icons = [0, 1, 5, 4, 7, 6, 2, 2, 3, 3, 6, 2, 4, 0, 5, 5, 7, 7, 3, 1, 1, 1, 2, 2, 2, 3, 3, 3, 3, 3, 5, 5];
+        var weeklyMinutes = (activeMinutes == null || activeMinutes.total == null) ? "--m" : activeMinutes.total.format("%d") + "m";
         var forecast = Weather.getDailyForecast();
         var low = forecast != null && forecast.size() > 0 && forecast[0] != null ? forecast[0].lowTemperature : null;
         var high = forecast != null && forecast.size() > 0 && forecast[0] != null ? forecast[0].highTemperature : null;
@@ -210,42 +366,187 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         if (low == null && current != null) { low = current.lowTemperature; }
         if (high == null && current != null) { high = current.highTemperature; }
         var wind = current == null ? null : current.windSpeed;
+        var owmTemp = null, owmHum = null, owmWindKmh = null;
+        if (useOwm()) {
+            owmTemp = owmProp("owmTemp");
+            owmHum = owmProp("owmHumidity");
+            owmWindKmh = owmProp("owmWind");
+            if (owmWindKmh != null) { wind = owmWindKmh.toNumber() / 3.6; }
+        }
         var solar = nextSunEvent(current);
         var pressure = current == null ? null : current.pressure;
         var uv = current == null ? null : current.uvIndex;
         var cloud = current == null ? null : current.cloudCover;
-        var visibility = current == null ? null : current.visibility;
-        var values = [grouped(monitor.steps), value(heartRate, "--") + "bpm", altitude == null ? "--" : altitude.format("%d") + "m", grouped(activeCalories(monitor.calories)), weeklyMinutes, stats.battery.format("%d") + "%", value(current == null ? null : current.temperature, "--") + "°", value(low, "--") + "/" + value(high, "--") + "°", value(current == null ? null : current.precipitationChance, "--") + "%", wind == null ? "--km/h" : (wind * 3.6).format("%d") + "km/h", value(current == null ? null : current.relativeHumidity, "--") + "%", solar[:time], value(monitor.calories, "--") + "kcal", monitor.distance == null ? "--m" : (monitor.distance / 1000).format("%d") + "km", value(monitor.floorsClimbed, "--"), value(monitor.floorsClimbedGoal, "--"), monitor.activeMinutesDay == null ? "--m" : monitor.activeMinutesDay.total.format("%d") + "m", value(monitor.moveBarLevel, "--"), value(monitor.respirationRate, "--") + "br", value(monitor.stressScore, "--"), value(monitor.timeToRecovery, "--") + "m", value(current == null ? null : current.feelsLikeTemperature, "--") + "°", value(current == null ? null : current.dewPoint, "--") + "°", value(uv, "--") + " UV", value(pressure, "--") + "hPa", value(cloud, "--") + "%", visibility == null ? "--km" : visibility.format("%.1f") + "km", value(current == null ? null : current.windBearing, "--") + "°", value(monitor.stepGoal, "--"), value(monitor.floorsDescended, "--"), value(monitor.metersClimbed, "--") + "m"];
+        var values = [grouped(monitor.steps), value(heartRate, "--") + "bpm", altitude == null ? "--" : altitude.format("%d") + "m", grouped(activeCalories(monitor.calories)), weeklyMinutes, (stats.battery == null ? "--" : stats.battery.format("%d")) + "%", value(useOwm() && owmTemp != null ? owmTemp.toNumber() : (current == null ? null : current.temperature), "--") + "°", value(low, "--") + "/" + value(high, "--") + "°", value(current == null ? null : current.precipitationChance, "--") + "%", wind == null ? "--km/h" : (wind * 3.6).format("%d") + "km/h", value(useOwm() && owmHum != null ? owmHum.toNumber() : (current == null ? null : current.relativeHumidity), "--") + "%", dayOfWeekText(), value(monitor.calories, "--") + "kcal", monitor.distance == null ? "--m" : (monitor.distance / 1000).format("%d") + "km", value(monitor.floorsClimbed, "--"), value(monitor.floorsClimbedGoal, "--"), (monitor.activeMinutesDay == null || monitor.activeMinutesDay.total == null) ? "--m" : monitor.activeMinutesDay.total.format("%d") + "m", value(monitor.moveBarLevel, "--"), value(monitor.respirationRate, "--") + "br", value(monitor.stressScore, "--"), recoveryText(monitor.timeToRecovery), value(current == null ? null : current.feelsLikeTemperature, "--") + "°", value(current == null ? null : current.dewPoint, "--") + "°", value(uv, "--") + " UV", pressure == null ? "--hPa" : ((pressure > 2000 ? pressure / 100 : pressure).format("%d")) + "hPa", value(cloud, "--") + "%", value(current == null ? null : current.windBearing, "--") + "°", value(monitor.stepGoal, "--"), value(monitor.floorsDescended, "--"), value(monitor.metersClimbed, "--") + "m",
+            bodyBatteryText(),
+            spo2Text(),
+            vo2maxText(),
+            precipInfo[:label],
+            weekOfYearText(),
+            nextEventText()];
+        return values;
+    }
+
+    function dayOfWeekText() {
+        var info = Gregorian.info(Time.now(), Time.FORMAT_MEDIUM);
+        return info.day_of_week.substring(0, 3).toUpper();
+    }
+
+    function nextEventText() {
+        try {
+            var id = new Complications.Id(Complications.COMPLICATION_TYPE_CALENDAR_EVENTS);
+            var data = Complications.getComplication(id);
+            if (data != null && data.value != null) {
+                var v = data.value;
+                if (v instanceof Time.Moment) {
+                    var i = Gregorian.info(v, Time.FORMAT_SHORT);
+                    return i.hour.format("%02d") + ":" + i.min.format("%02d");
+                }
+                if (v instanceof Lang.Number) {
+                    // seconds since midnight (or epoch) -> HH:MM
+                    var secs = v;
+                    if (secs > 86400) { secs = secs % 86400; }
+                    var h = Math.floor(secs / 3600);
+                    var m = Math.floor((secs - h * 3600) / 60);
+                    return h.format("%02d") + ":" + m.format("%02d");
+                }
+                return v.toString();
+            }
+        } catch (e) { }
+        return "--";
+    }
+
+    function recoveryText(mins) {
+        if (mins == null) { return "--"; }
+        if (mins >= 120) { return (mins / 60).format("%d") + "h"; }
+        return mins.format("%d") + "m";
+    }
+
+    // Race predictions come in seconds; show them in minutes.
+    function raceTimeText(v) {
+        if (v == null) { return "--"; }
+        var mins = Math.round(v / 60.0);
+        return mins.format("%d") + "m";
+    }
+
+    function bottomSlotIndex(i) {
         var keys = ["complication1", "complication2", "complication3", "complication4", "complication5", "complication6"];
-        var centers = [136, 227, 318];
-        var customComplications = Application.Properties.getValue("useCustomComplications") == true;
+        if (mUseConfiguredComplications && Application.Properties.getValue("useCustomComplications") != true) {
+            var id = mConfiguredComplications[i];
+            if (id != null && id.getType() != Complications.COMPLICATION_TYPE_INVALID) {
+                var mi = configuredMetricIndex(id.getType());
+                if (mi >= 0) { return mi; }
+            }
+            // Slot untouched in the Data menu: fall back to the app's own setting.
+        }
+        var selected = settingNumber(keys[i], i + 1);
+        if (selected == 0) { return -1; }
+        var metricIndex = selected - 1;
+        if (metricIndex < 0) { metricIndex = i; }
+        return metricIndex;
+    }
+
+    function bottomComplicationTexts(values, icons) {
+        var texts = [];
         for (var i = 0; i < 6; i += 1) {
-            if (mUseConfiguredComplications && !customComplications) {
-                drawConfiguredComplication(dc, i, lowPower, color, values, icons);
+            var mi = bottomSlotIndex(i);
+            if (mi < 0) {
+                if (mUseConfiguredComplications && Application.Properties.getValue("useCustomComplications") != true) {
+                    var t = configuredComplicationText(i, values, icons);
+                    if (t != null) { texts.add(t); }
+                }
                 continue;
             }
-            var selected = settingNumber(keys[i], i + 1);
+            if (mi < values.size()) { texts.add(values[mi]); }
+        }
+        return texts;
+    }
+
+    function topComplicationTexts(values) {
+        var keys = ["top1", "top2", "top3", "top4"];
+        var defaults = [8, 9, 10, 11];
+        var texts = [];
+        for (var i = 0; i < 4; i += 1) {
+            var cmi = configuredTopMetricIndex(i);
+            var selected = cmi >= 0 ? cmi + 1 : settingNumber(keys[i], defaults[i]);
             if (selected == 0) { continue; }
-            var metricIndex = selected - 1;
-            if (metricIndex < 0 || metricIndex >= values.size()) { metricIndex = i; }
+            var mi = selected - 1;
+            if (mi >= 0 && mi < values.size()) { texts.add(values[mi]); }
+        }
+        return texts;
+    }
+
+    function drawBottomMetrics(dc, lowPower, color, values, icons, uniformFont) {
+        var centers = [136, 227, 318];
+        var slotWidths = [90, 90, 90];
+        var customComplications = Application.Properties.getValue("useCustomComplications") == true;
+        for (var i = 0; i < 6; i += 1) {
+            var cfgId = mUseConfiguredComplications && !customComplications ? mConfiguredComplications[i] : null;
+            var cfgValid = cfgId != null && cfgId.getType() != Complications.COMPLICATION_TYPE_INVALID;
+            if (cfgValid) {
+                drawConfiguredComplication(dc, i, lowPower, color, values, icons, uniformFont);
+                continue;
+            }
+            var metricIndex = bottomSlotIndex(i);
+            if (metricIndex < 0) { continue; }
+            if (metricIndex >= values.size()) { metricIndex = i; }
             var row = i < 3 ? 0 : 1;
             var center = centers[i % 3];
             var y = row == 0 ? 257 : 304;
-            var slotWidths = [86, 86, 86];
-            drawPackedMetric(dc, center, y + 22, slotWidths[i % 3], icons[metricIndex], values[metricIndex], color, lowPower ? color : metricAccent(icons[metricIndex]));
+            drawPackedMetricWithFont(dc, center, y + 22, slotWidths[i % 3], complicationIcon(metricIndex, icons[metricIndex]), values[metricIndex], color, lowPower ? color : metricAccent(complicationIcon(metricIndex, icons[metricIndex])), uniformFont, complicationSubtitle(metricIndex));
         }
         drawSelectedComplicationOutline(dc);
+    }
+
+    // Largest font that fits every given text, so all complication values share one size.
+    function uniformComplicationFont(dc, texts, maxWidth, preferredFont) {
+        var candidates = [preferredFont];
+        for (var i = 0; i < mMetricFonts.size(); i += 1) { candidates.add(mMetricFonts[i]); }
+        for (var i = 0; i < candidates.size(); i += 1) {
+            var candidate = candidates[i];
+            if (candidate == null) { continue; }
+            var fits = true;
+            for (var t = 0; t < texts.size(); t += 1) {
+                if (dc.getTextWidthInPixels(texts[t], candidate) > maxWidth) { fits = false; break; }
+            }
+            if (fits) { return candidate; }
+        }
+        return mMetricFonts[mMetricFonts.size() - 1];
+    }
+
+    // Text a configured system complication would show in slot `index`, for uniform sizing.
+    function configuredComplicationText(index, values, icons) {
+        var id = mConfiguredComplications[index];
+        if (id == null || id.getType() == Complications.COMPLICATION_TYPE_INVALID) { return null; }
+        var metricIndex = configuredMetricIndex(id.getType());
+        if (metricIndex >= 0 && metricIndex < values.size()) { return values[metricIndex]; }
+        var data = null;
+        try {
+            data = Complications.getComplication(id);
+        } catch (e) {
+            return null;
+        }
+        if (data == null) { return null; }
+        var valueText = data.value == null ? "" : data.value.toString();
+        var unit = complicationUnit(data.unit);
+        if (valueText.length() > 0 && unit.length() > 0) { valueText += unit; }
+        if (valueText.length() == 0) { valueText = "--"; }
+        return valueText;
     }
 
     function drawSelectedComplicationOutline(dc) {
         if (mSelectedComplicationIdentifier == null) { return; }
         var index = mSelectedComplicationIdentifier - 1;
-        if (index < 0 || index >= 6) { return; }
-        var centerX = [136, 227, 318][index % 3];
-        var top = index < 3 ? 257 : 304;
+        if (index < 0 || index >= 10) { return; }
+        // Same bounds as the complication drawable, so the outline always encloses the content.
+        var b = complicationBounds(index);
+        var left = b[0] / mScreenScale;
+        var top = b[1] / mScreenScale;
+        var w = b[2] / mScreenScale;
+        var h = b[3] / mScreenScale;
         dc.setColor(0xFFD34E, Graphics.COLOR_TRANSPARENT);
-        dc.drawRoundedRectangle(centerX - 43, top, 86, 46, 5);
-        dc.drawRoundedRectangle(centerX - 41, top + 2, 82, 42, 3);
+        dc.drawRoundedRectangle(left, top, w, h, 6);
+        dc.drawRoundedRectangle(left + 2, top + 2, w - 4, h - 4, 4);
     }
 
     function updateComplicationSettings(settings) {
@@ -253,14 +554,25 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             mUseConfiguredComplications = false;
             return;
         }
-        mConfiguredComplications = [null, null, null, null, null, null];
+        mConfiguredComplications = [null, null, null, null, null, null, null, null, null, null];
         var rows = settings.complicationSettings;
+        var setCount = 0;
         for (var i = 0; i < rows.size(); i += 1) {
             var row = rows[i];
             var identifier = row.uniqueIdentifier;
-            if (identifier != null && identifier >= 1 && identifier <= 6) {
+            if (identifier != null && identifier >= 1 && identifier <= 10) {
                 mConfiguredComplications[identifier - 1] = row.complicationId;
+                if (row.complicationId != null && row.complicationId.getType() != Complications.COMPLICATION_TYPE_INVALID) {
+                    setCount += 1;
+                }
             }
+        }
+        // Only when every slot is untouched (Invalid) do we ignore the Data menu and
+        // use the app's own per-slot settings. As soon as one slot is set in Data,
+        // configured values win per slot; untouched slots still fall back to app settings.
+        if (setCount == 0) {
+            mUseConfiguredComplications = false;
+            return;
         }
         mUseConfiguredComplications = true;
         if (!mEditMode && !mComplicationCallbackRegistered) {
@@ -287,7 +599,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         WatchUi.requestUpdate();
     }
 
-    function drawConfiguredComplication(dc, index, lowPower, color, values, icons) {
+    function drawConfiguredComplication(dc, index, lowPower, color, values, icons, uniformFont) {
         var id = mConfiguredComplications[index];
         if (id == null || id.getType() == Complications.COMPLICATION_TYPE_INVALID) { return; }
         var data = null;
@@ -302,20 +614,32 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         if (metricIndex >= 0 && metricIndex < values.size()) {
             var centerX = [136, 227, 318][index % 3];
             var centerY = index < 3 ? 279 : 326;
-            drawPackedMetric(dc, centerX, centerY, 86, icons[metricIndex], values[metricIndex], color,
-                lowPower ? color : metricAccent(icons[metricIndex]));
+            // VO2max run and bike have different values: take the complication's own value.
+            var text = values[metricIndex];
+            if (metricIndex == 32 && data.value != null) { text = data.value.toString(); }
+            drawPackedMetricWithFont(dc, centerX, centerY, 86, complicationIcon(metricIndex, icons[metricIndex]), text, color,
+                lowPower ? color : metricAccent(complicationIcon(metricIndex, icons[metricIndex])), uniformFont, complicationSubtitle(metricIndex));
             return;
         }
         var value = data.value;
         var valueText = value == null ? "" : value.toString();
-        var unit = complicationUnit(data.unit);
-        if (valueText.length() > 0 && unit.length() > 0) { valueText += unit; }
+        if (type == Complications.COMPLICATION_TYPE_RACE_PREDICTOR_5K || type == Complications.COMPLICATION_TYPE_RACE_PREDICTOR_10K ||
+            type == Complications.COMPLICATION_TYPE_RACE_PREDICTOR_HALF_MARATHON || type == Complications.COMPLICATION_TYPE_RACE_PREDICTOR_MARATHON) {
+            valueText = raceTimeText(value); // seconds -> minutes
+        } else if (type == Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE || type == Complications.COMPLICATION_TYPE_WEEKLY_BIKE_DISTANCE) {
+            valueText = value == null ? "--" : (value / 1000.0).format("%.1f") + "km";
+        } else if (type == Complications.COMPLICATION_TYPE_RECOVERY_TIME) {
+            valueText = recoveryText(value);
+        } else {
+            var unit = complicationUnit(data.unit);
+            if (valueText.length() > 0 && unit.length() > 0) { valueText += unit; }
+        }
         if (valueText.length() == 0) { valueText = "--"; }
         var label = data.shortLabel;
         if (label == null || label.length() == 0) { label = data.longLabel; }
         var centerX = [136, 227, 318][index % 3];
         var centerY = index < 3 ? 279 : 326;
-        var valueFont = fitTextFont(dc, valueText, 80, mValueFont);
+        var valueFont = fitTextFont(dc, valueText, 80, uniformFont);
         drawText(dc, centerX, centerY - 6, valueText, valueFont, lowPower ? color : Graphics.COLOR_WHITE);
         if (label != null && label.length() > 0 && label != valueText) {
             var labelFont = fitTextFont(dc, label, 80, mMetricFonts[6]);
@@ -332,12 +656,21 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         if (type == Complications.COMPLICATION_TYPE_CALORIES) { return 3; }
         if (type == Complications.COMPLICATION_TYPE_INTENSITY_MINUTES) { return 4; }
         if (type == Complications.COMPLICATION_TYPE_FLOORS_CLIMBED) { return 14; }
+        if (type == Complications.COMPLICATION_TYPE_WHEELCHAIR_PUSHES) { return 14; }
         if (type == Complications.COMPLICATION_TYPE_RECOVERY_TIME) { return 20; }
         if (type == Complications.COMPLICATION_TYPE_STRESS) { return 19; }
         if (type == Complications.COMPLICATION_TYPE_RESPIRATION_RATE) { return 18; }
-        if (type == Complications.COMPLICATION_TYPE_SEA_LEVEL_PRESSURE) { return 25; }
+        if (type == Complications.COMPLICATION_TYPE_SEA_LEVEL_PRESSURE) { return 24; }
         if (type == Complications.COMPLICATION_TYPE_CURRENT_TEMPERATURE) { return 6; }
+        if (type == Complications.COMPLICATION_TYPE_CURRENT_WEATHER) { return 6; }
         if (type == Complications.COMPLICATION_TYPE_HIGH_LOW_TEMPERATURE) { return 7; }
+        if (type == Complications.COMPLICATION_TYPE_BODY_BATTERY) { return 30; }
+        if (type == Complications.COMPLICATION_TYPE_PULSE_OX) { return 31; }
+        if (type == Complications.COMPLICATION_TYPE_VO2MAX_RUN) { return 32; }
+        if (type == Complications.COMPLICATION_TYPE_VO2MAX_BIKE) { return 32; }
+        if (type == Complications.COMPLICATION_TYPE_DATE) { return 34; }
+        if (type == Complications.COMPLICATION_TYPE_WEEKDAY_MONTHDAY) { return 11; }
+        if (type == Complications.COMPLICATION_TYPE_CALENDAR_EVENTS) { return 35; }
         return -1;
     }
 
@@ -354,17 +687,26 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     }
 
     function complicationBounds(index) {
+        if (index >= 6) {
+            var topCenters = [142, 312];
+            var topY = index < 8 ? 166 : 200;
+            var left = (topCenters[(index - 6) % 2] - 65) * mScreenScale;
+            // Content is vertically centered at topY (value) with the subtitle at topY+16,
+            // so start the box high enough to enclose the full digit height.
+            var y = (topY - 26) * mScreenScale;
+            return [left, y, 130 * mScreenScale, 64 * mScreenScale];
+        }
         var centerX = [136, 227, 318][index % 3];
         var top = index < 3 ? 257 : 304;
-        var left = (centerX - 43) * mScreenScale;
-        var y = top * mScreenScale;
-        var width = 86 * mScreenScale;
-        var height = 46 * mScreenScale;
+        var left = (centerX - 50) * mScreenScale;
+        var y = (top - 10) * mScreenScale;
+        var width = 100 * mScreenScale;
+        var height = 64 * mScreenScale;
         return [left, y, width, height];
     }
 
     function getComplicationDrawable(identifier) {
-        if (identifier == null || identifier < 1 || identifier > 6) { return null; }
+        if (identifier == null || identifier < 1 || identifier > 10) { return null; }
         mSelectedComplicationIdentifier = identifier;
         var bounds = complicationBounds(identifier - 1);
         var drawable = new VreDoComplicationBounds({
@@ -379,11 +721,14 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     function getTappedComplication(x, y) {
         var px = x / mScreenScale;
         var py = y / mScreenScale;
-        var centers = [136, 227, 318];
-        for (var i = 0; i < 6; i += 1) {
-            var left = centers[i % 3] - 43;
-            var top = i < 3 ? 257 : 304;
-            if (px >= left && px <= left + 86 && py >= top && py <= top + 46) { return i + 1; }
+        // Hit-test against the exact outline/drawable bounds of each slot.
+        for (var i = 0; i < 10; i += 1) {
+            var b = complicationBounds(i);
+            var left = b[0] / mScreenScale;
+            var top = b[1] / mScreenScale;
+            var w = b[2] / mScreenScale;
+            var h = b[3] / mScreenScale;
+            if (px >= left && px <= left + w && py >= top && py <= top + h) { return i + 1; }
         }
         return null;
     }
@@ -398,9 +743,9 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         var textWidth = dc.getTextWidthInPixels(place, selectedFont);
         var groupWidth = iconWidth + gap + textWidth;
         var groupLeft = 227 - groupWidth / 2;
-        drawLocationIcon(dc, groupLeft + iconWidth / 2, 353, iconColor);
+        drawLocationIcon(dc, groupLeft + iconWidth / 2, 385, iconColor);
         dc.setColor(iconColor, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(groupLeft + iconWidth + gap, 353, selectedFont, place, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(groupLeft + iconWidth + gap, 385, selectedFont, place, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     function metricAccent(icon) {
@@ -408,55 +753,98 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         if (icon == 1) { return 0xFF6E73; }
         if (icon == 5) { return 0xA8DDEB; }
         if (icon == 6) { return 0x70D9A0; }
+        if (icon >= 8 && icon <= 12) { return 0x6FB7E8; }
         return 0xD6B641;
     }
 
-    function drawWeatherDetails(dc, weather, lowPower, color) {
-        var low = weather == null ? null : weather.lowTemperature;
-        var high = weather == null ? null : weather.highTemperature;
-        var forecast = Weather.getDailyForecast();
-        if (forecast != null && forecast.size() > 0 && forecast[0] != null) {
-            if (low == null) { low = forecast[0].lowTemperature; }
-            if (high == null) { high = forecast[0].highTemperature; }
+    function configuredTopMetricIndex(i) {
+        if (mUseConfiguredComplications && Application.Properties.getValue("useCustomComplications") != true) {
+            var id = mConfiguredComplications[6 + i];
+            if (id != null && id.getType() != Complications.COMPLICATION_TYPE_INVALID) {
+                var mi = configuredMetricIndex(id.getType());
+                if (mi >= 0) { return mi; }
+            }
         }
-        var rain = weather == null ? null : weather.precipitationChance;
-        var wind = weather == null ? null : weather.windSpeed;
-        var humidity = weather == null ? null : weather.relativeHumidity;
-        var windValue = wind == null ? "--" : (wind * 3.6).format("%d");
-        var values = [value(low, "--") + "°/" + value(high, "--") + "°", value(rain, "--") + "%", windValue + "km/h", value(humidity, "--") + "%"];
-        var positions = [[142, 182], [312, 182], [142, 208], [312, 208]];
-        for (var i = 0; i < values.size(); i += 1) {
+        return -1;
+    }
+
+    function drawWeatherDetails(dc, weather, lowPower, color, values, icons, uniformFont) {
+        var keys = ["top1", "top2", "top3", "top4"];
+        var defaults = [8, 9, 10, 11];
+        var positions = [[142, 166], [312, 166], [142, 200], [312, 200]];
+        for (var i = 0; i < 4; i += 1) {
             var px = positions[i][0];
             var py = positions[i][1];
-            var iconColor = lowPower ? color : (i == 0 ? 0xD6B641 : (i == 1 || i == 3 ? 0x72C8EF : 0xA8DDEB));
-            drawPackedWeatherDetail(dc, px, py, 126, i, values[i], color, iconColor);
+            // Same precedence as the bottom slots: a valid Data-menu selection wins;
+            // an untouched (Invalid) slot falls back to the app setting.
+            var cmi = configuredTopMetricIndex(i);
+            if (cmi < 0 && mUseConfiguredComplications && Application.Properties.getValue("useCustomComplications") != true) {
+                var cid = mConfiguredComplications[6 + i];
+                if (cid != null && cid.getType() != Complications.COMPLICATION_TYPE_INVALID) {
+                    drawConfiguredTopGeneric(dc, px, py, cid, color, lowPower, uniformFont);
+                    continue;
+                }
+            }
+            var selected = cmi >= 0 ? cmi + 1 : settingNumber(keys[i], defaults[i]);
+            if (selected == 0) { continue; }
+            var mi = selected - 1;
+            if (mi < 0 || mi >= values.size()) { continue; }
+            var iconColor = lowPower ? color : metricAccent(icons[mi]);
+            drawPackedWeatherDetail(dc, px, py, 126, complicationIcon(mi, icons[mi]), values[mi], color, lowPower ? color : metricAccent(complicationIcon(mi, icons[mi])), uniformFont, complicationSubtitle(mi));
         }
     }
 
-    function drawPackedWeatherDetail(dc, center, y, slotWidth, kind, text, color, iconColor) {
-        var iconWidth = 24;
-        var gap = 5;
-        var selectedFont = fitTextFont(dc, text, slotWidth - iconWidth - gap, mSmallFont);
+    // Generic rendering for a top slot set in the Data menu to a type without a metric mapping.
+    function drawConfiguredTopGeneric(dc, cx, cy, id, color, lowPower, uniformFont) {
+        var data = null;
+        try {
+            data = Complications.getComplication(id);
+        } catch (e) {
+            return;
+        }
+        if (data == null) { return; }
+        var valueText = data.value == null ? "--" : data.value.toString();
+        var unit = complicationUnit(data.unit);
+        if (valueText != "--" && unit.length() > 0) { valueText += unit; }
+        var type = id.getType();
+        if (type == Complications.COMPLICATION_TYPE_RACE_PREDICTOR_5K || type == Complications.COMPLICATION_TYPE_RACE_PREDICTOR_10K ||
+            type == Complications.COMPLICATION_TYPE_RACE_PREDICTOR_HALF_MARATHON || type == Complications.COMPLICATION_TYPE_RACE_PREDICTOR_MARATHON) {
+            valueText = raceTimeText(data.value);
+        } else if (type == Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE || type == Complications.COMPLICATION_TYPE_WEEKLY_BIKE_DISTANCE) {
+            valueText = data.value == null ? "--" : (data.value / 1000.0).format("%.1f") + "km";
+        } else if (type == Complications.COMPLICATION_TYPE_RECOVERY_TIME) {
+            valueText = recoveryText(data.value);
+        }
+        var font = fitTextFont(dc, valueText, 110, uniformFont);
+        dc.setColor(lowPower ? color : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(cx, cy, font, valueText, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+    }
+
+    function drawPackedWeatherDetail(dc, center, y, slotWidth, kind, text, color, iconColor, uniformFont, subtitle) {
+        var iconWidth = kind >= 0 ? 14 : 0;
+        var gap = iconWidth > 0 ? 1 : 0;
+        var selectedFont = uniformFont;
         var textWidth = dc.getTextWidthInPixels(text, selectedFont);
         var groupWidth = iconWidth + gap + textWidth;
         var groupLeft = center - groupWidth / 2;
-        var iconX = groupLeft + iconWidth / 2;
-        if (kind == 0) { drawThermometerIcon(dc, iconX, y, iconColor); }
-        else if (kind == 1) { drawDropIcon(dc, iconX, y, iconColor); }
-        else if (kind == 3) { drawPercentIcon(dc, iconX, y, iconColor); }
-        else { drawWindIcon(dc, iconX, y, iconColor); }
+        if (kind >= 0) { drawMetricIcon(dc, kind, groupLeft + iconWidth / 2, y, iconColor); }
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
         dc.drawText(groupLeft + iconWidth + gap, y, selectedFont, text, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        if (subtitle != null) {
+            dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(groupLeft + iconWidth + gap, y + 16, mMetricFonts[7], subtitle, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        }
     }
 
     function drawNextSunEvent(dc, weather, lowPower, color) {
         var solar = nextSunEvent(weather);
         var iconColor = lowPower ? color : 0xD6B641;
-        drawPackedMetricWithFont(dc, 227, 92, 256, solar[:sunrise] ? 2 : 3, solar[:time], color, iconColor, mValueFont);
+        drawPackedMetricWithFont(dc, 227, 92, 256, solar[:sunrise] ? 2 : 3, solar[:time], color, iconColor, mValueFont, null);
     }
 
     function drawWeatherCenter(dc, cx, cy, weather, lowPower, textColor, accent) {
-        var temperature = value(weather == null ? null : weather.temperature, "--") + "°";
+        var owmT = useOwm() ? owmProp("owmTemp") : null;
+        var temperature = value(owmT != null ? owmT.toNumber() : (weather == null ? null : weather.temperature), "--") + "°";
         var iconWidth = 64;
         var gap = 9;
         var textFont = fitTextFont(dc, temperature, 300 - iconWidth - gap, mTempFont);
@@ -468,6 +856,11 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         else { drawWeatherIcon(dc, iconX, cy - 5, weather); }
         dc.setColor(textColor, Graphics.COLOR_TRANSPARENT);
         dc.drawText(groupLeft + iconWidth + gap, cy - 10, textFont, temperature, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        var upd = weatherUpdateText();
+        if (upd != null) {
+            dc.setColor(lowPower ? textColor : 0x8A9099, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(groupLeft + iconWidth + gap + textWidth / 2, cy + 16, mMetricFonts[7], upd, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        }
     }
 
     function drawCenteredFitText(dc, x, y, text, preferredFont, maxWidth, color) {
@@ -475,9 +868,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         drawText(dc, x, y, text, selectedFont, color);
     }
 
-    function drawDateBox(dc, lowPower, ink, accent) {
-        // The original analog reference places a small framed date at 3 o'clock.
-        var left = 254;
+    function drawDateBox(dc, lowPower, ink, accent, left) {
         var top = 223;
         var width = 170;
         var height = 34;
@@ -522,13 +913,13 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         var stats = System.getSystemStats();
         var altitudeText = altitude == null ? "--" : altitude.format("%d") + "m";
         var activeMinutes = monitor.activeMinutesWeek;
-        var weeklyMinutes = activeMinutes == null ? "--m" : activeMinutes.total.format("%d") + "m";
+        var weeklyMinutes = (activeMinutes == null || activeMinutes.total == null) ? "--m" : activeMinutes.total.format("%d") + "m";
         drawMetricValue(dc, 62, 271, 94, 50, 0, grouped(monitor.steps), dim, dim);
         drawMetricValue(dc, 180, 271, 94, 50, 1, value(heartRate, "--") + "bpm", dim, dim);
         drawMetricValue(dc, 298, 271, 94, 50, 5, altitudeText, dim, dim);
         drawMetricValue(dc, 62, 327, 94, 50, 4, grouped(activeCalories(monitor.calories)), dim, dim);
         drawMetricValue(dc, 180, 327, 94, 50, 7, weeklyMinutes, dim, dim);
-        drawMetricValue(dc, 298, 327, 94, 50, 6, stats.battery.format("%d") + "%", dim, dim);
+        drawMetricValue(dc, 298, 327, 94, 50, 6, (stats.battery == null ? "--" : stats.battery.format("%d")) + "%", dim, dim);
     }
 
     function currentDateLine() {
@@ -578,24 +969,44 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         }
     }
 
+    // OpenWeatherMap data synced from the phone via Properties (set in the web settings page).
+    function useOwm() {
+        return Application.Properties.getValue("weatherSource") == 1 &&
+               Application.Properties.getValue("owmTemp") != null;
+    }
+    function owmProp(key) {
+        var v = Application.Properties.getValue(key);
+        return v == null ? null : v.toString();
+    }
+
     function weatherLocation(weather) {
-        var place = weather == null ? null : weather.observationLocationName;
-        var observationPosition = weather == null ? null : weather.observationLocationPosition;
-        if (place != null && place.length() > 0 && !positionsDisagree(observationPosition, mPositionCache)) { return place; }
-        var location = weather == null ? null : weather.observationLocationPosition;
-        if (mPositionCache != null) {
-            location = mPositionCache;
+        // OpenWeatherMap place name (synced from phone) wins when that source is selected.
+        if (useOwm()) {
+            var owmPlace = owmProp("owmPlace");
+            if (owmPlace != null && owmPlace.length() > 0) { return owmPlace; }
         }
+        // Live GPS fix first (updates continuously), weather observation position as fallback.
+        var place = weather == null ? null : weather.observationLocationName;
+        var location = mPositionCache != null ? mPositionCache
+                     : (weather == null ? null : weather.observationLocationPosition);
+        var degrees = null;
         if (location != null) {
-            var degrees = location.toDegrees();
-            if (degrees != null && degrees.size() >= 2) {
-                var city = nearestRomanianCity(degrees[0], degrees[1]);
-                if (city != null) { return city; }
-                // CI has no reverse-geocoding endpoint; coordinates are the truthful fallback.
-                return degrees[0].format("%.2f") + "," + degrees[1].format("%.2f");
-            }
+            degrees = location.toDegrees();
+        }
+        // In Romania, refine the weather position to commune level with the local UAT database.
+        if (degrees != null && degrees.size() >= 2 && inRomania(degrees[0], degrees[1])) {
+            var city = nearestRomanianCity(degrees[0], degrees[1]);
+            if (city != null) { return city; }
+        }
+        if (place != null && place.length() > 0) { return place; }
+        if (degrees != null && degrees.size() >= 2) {
+            return degrees[0].format("%.2f") + "," + degrees[1].format("%.2f");
         }
         return "NO FIX";
+    }
+
+    function inRomania(lat, lon) {
+        return lat >= 43.6 && lat <= 48.3 && lon >= 20.2 && lon <= 29.8;
     }
 
     function positionsDisagree(first, second) {
@@ -610,26 +1021,62 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         return latDiff > 0.35 || lonDiff > 0.45;
     }
 
+    // Caută cea mai apropiată localitate direct în stringurile compacte din resources.
+    // Scanarea e incrementală (câte un chunk per apel) și cache-uită pe poziție,
+    // ca să nu depășească watchdog-ul într-un singur onUpdate.
+    var mLocKey = null;
+    var mLocName = null;
+    var mLocDone = false;
+    var mLocChunk = 0;
+    var mLocBest = 0.08;
+    var mLocClosest = null;
+
     function nearestRomanianCity(lat, lon) {
-        var cities = [
-            ["București", 44.4268, 26.1025], ["Iași", 47.1585, 27.6014],
-            ["Cluj-Napoca", 46.7712, 23.6236], ["Timișoara", 45.7489, 21.2087],
-            ["Constanța", 44.1598, 28.6348], ["Brașov", 45.6427, 25.5887],
-            ["Craiova", 44.3302, 23.7949], ["Galați", 45.4353, 28.0080],
-            ["Oradea", 47.0465, 21.9189], ["Ploiești", 44.9367, 26.0130],
-            ["Sibiu", 45.7983, 24.1256], ["Arad", 46.1866, 21.3123],
-            ["Pitești", 44.8565, 24.8692], ["Bacău", 46.5670, 26.9146],
-            ["Târgu Mureș", 46.5386, 24.5570], ["Baia Mare", 47.6573, 23.5681]
-        ];
-        var closest = null;
-        var best = 999.0;
-        for (var i = 0; i < cities.size(); i += 1) {
-            var dlat = lat - cities[i][1];
-            var dlon = (lon - cities[i][2]) * 0.70;
-            var score = dlat * dlat + dlon * dlon;
-            if (score < best) { best = score; closest = cities[i][0]; }
+        var key = lat.format("%.3f") + "," + lon.format("%.3f");
+        if (mLocDone && key == mLocKey) { return mLocName; }
+        if (key != mLocKey) {
+            mLocKey = key;
+            mLocDone = false;
+            mLocChunk = 0;
+            mLocBest = 0.08;
+            mLocClosest = null;
         }
-        return best < 0.035 ? closest : null;
+        var ids = [:locdata0, :locdata1, :locdata2, :locdata3, :locdata4, :locdata5, :locdata6, :locdata7,
+                   :locdata8, :locdata9, :locdata10, :locdata11, :locdata12, :locdata13, :locdata14, :locdata15,
+                   :locdata16, :locdata17, :locdata18, :locdata19, :locdata20, :locdata21, :locdata22, :locdata23,
+                   :locdata24, :locdata25, :locdata26, :locdata27, :locdata28, :locdata29, :locdata30, :locdata31,
+                   :locdata32, :locdata33, :locdata34, :locdata35, :locdata36, :locdata37];
+        if (mLocChunk < ids.size()) {
+            var chunk = WatchUi.loadResource(Rez.Strings[ids[mLocChunk]]);
+            mLocChunk += 1;
+            if (chunk != null) {
+                var rest = chunk;
+                while (rest.length() > 0) {
+                    var semi = rest.find(";");
+                    var entry = semi == null ? rest : rest.substring(0, semi);
+                    var c1 = entry.find(",");
+                    if (c1 != null) {
+                        var tail = entry.substring(c1 + 1, entry.length());
+                        var c2 = tail.find(",");
+                        if (c2 != null) {
+                            var la = tail.substring(0, c2).toFloat();
+                            var lo = tail.substring(c2 + 1, tail.length()).toFloat();
+                            var dlat = lat - la;
+                            var dlon = (lon - lo) * 0.70;
+                            var score = dlat * dlat + dlon * dlon;
+                            if (score < mLocBest) { mLocBest = score; mLocClosest = entry.substring(0, c1); }
+                        }
+                    }
+                    if (semi == null) { break; }
+                    rest = rest.substring(semi + 1, rest.length());
+                }
+            }
+        }
+        if (mLocChunk >= ids.size()) {
+            mLocDone = true;
+            mLocName = mLocBest < 0.08 ? mLocClosest : null;
+        }
+        return mLocDone ? mLocName : mLocClosest;
     }
 
     function settingNumber(key, fallback) {
@@ -658,7 +1105,17 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
 
         if (lowPower) { drawAodWeatherIcon(dc, 197, 89, textColor, weather); }
         else { drawWeatherIcon(dc, 197, 89, weather); }
-        drawText(dc, 275, 88, value(weather == null ? null : weather.temperature, "--") + "°C", mTempFont, textColor);
+        var owmT2 = useOwm() ? owmProp("owmTemp") : null;
+        drawText(dc, 275, 88, value(owmT2 != null ? owmT2.toNumber() : (weather == null ? null : weather.temperature), "--") + "°C", mTempFont, textColor);
+        var upd = useOwm() ? owmProp("owmUpdated") : weatherUpdateText();
+        if (upd != null && useOwm()) {
+            var t = new Time.Moment(upd.toNumber());
+            var gi = Gregorian.info(t, Time.FORMAT_SHORT);
+            upd = "upd " + gi.hour.format("%02d") + ":" + gi.min.format("%02d");
+        }
+        if (upd != null) {
+            drawText(dc, 275, 112, upd, mMetricFonts[7], lowPower ? textColor : 0x8A9099);
+        }
         drawLocationIcon(dc, 190, 121, textColor);
         drawText(dc, 286, 122, place, mSmallFont, textColor);
 
@@ -712,22 +1169,26 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     }
 
     function drawPackedMetric(dc, center, y, slotWidth, icon, text, color, accent) {
-        drawPackedMetricWithFont(dc, center, y, slotWidth, icon, text, color, accent, mValueFont);
+        drawPackedMetricWithFont(dc, center, y, slotWidth, icon, text, color, accent, mValueFont, null);
     }
 
-    function drawPackedMetricWithFont(dc, center, y, slotWidth, icon, text, color, accent, preferredFont) {
+    function drawPackedMetricWithFont(dc, center, y, slotWidth, icon, text, color, accent, preferredFont, subtitle) {
         // Measure each changing value and fit it after the icon inside its own column.
-        var iconWidth = 24;
-        var gap = 5;
+        var iconWidth = icon >= 0 ? 14 : 0;
+        var gap = iconWidth > 0 ? 1 : 0;
         var availableTextWidth = slotWidth - iconWidth - gap;
-        var selectedFont = fitTextFont(dc, text, availableTextWidth, preferredFont);
+        var selectedFont = preferredFont;
         var textWidth = dc.getTextWidthInPixels(text, selectedFont);
         var groupWidth = iconWidth + gap + textWidth;
         var groupLeft = center - groupWidth / 2;
         var iconColor = accent == null ? color : accent;
-        drawMetricIcon(dc, icon, groupLeft + iconWidth / 2, y, iconColor);
+        if (icon >= 0) { drawMetricIcon(dc, icon, groupLeft + iconWidth / 2, y, iconColor); }
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
         dc.drawText(groupLeft + iconWidth + gap, y, selectedFont, text, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        if (subtitle != null) {
+            dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(groupLeft + iconWidth + gap, y + 16, mMetricFonts[7], subtitle, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        }
     }
 
     function drawMetricIcon(dc, icon, iconX, iconY, iconColor) {
@@ -739,6 +1200,247 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         else if (icon == 5) { drawMountainIcon(dc, iconX, iconY, iconColor); }
         else if (icon == 6) { drawBatteryIcon(dc, iconX, iconY, iconColor); }
         else if (icon == 7) { drawIntensityIcon(dc, iconX, iconY, iconColor); }
+        else if (icon >= 8 && icon <= 12) { drawPrecipIcon(dc, iconX, iconY, icon, iconColor); }
+        else if (icon == 13) { drawCalendarIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 14) { drawPrecipIcon(dc, iconX, iconY, 14, iconColor); }
+        else if (icon == 15) { drawBodyBatteryIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 16) { drawDropIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 17) { drawThermoIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 18) { drawMinMaxIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 19) { drawWindIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 20) { drawCoinIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 21) { drawRouteIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 22) { drawStairsUpIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 23) { drawTargetIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 24) { drawClockIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 25) { drawMoveIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 26) { drawLungsIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 27) { drawStressIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 28) { drawMoonIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 29) { drawFeelsLikeIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 30) { drawDewIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 31) { drawBarometerIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 32) { drawCompassIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 33) { drawFlagIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 34) { drawStairsDownIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 35) { drawClimbIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 36) { drawO2Icon(dc, iconX, iconY, iconColor); }
+        else if (icon == 37) { drawWeekIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 38) { drawBellIcon(dc, iconX, iconY, iconColor); }
+    }
+
+    function drawThermoIcon(dc, x, y, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawRoundedRectangle(x - 3, y - 10, 6, 14, 3);
+        dc.setColor(color, color);
+        dc.fillCircle(x, y + 7, 5);
+        dc.fillRectangle(x - 1, y - 4, 2, 10);
+    }
+
+    function drawMinMaxIcon(dc, x, y, color) {
+        drawThermoIcon(dc, x - 4, y, color);
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(x + 6, y + 8, x + 6, y - 8);
+        dc.drawLine(x + 6, y - 8, x + 3, y - 4);
+        dc.drawLine(x + 6, y - 8, x + 9, y - 4);
+        dc.drawLine(x + 6, y + 8, x + 3, y + 4);
+        dc.drawLine(x + 6, y + 8, x + 9, y + 4);
+    }
+
+    function drawCoinIcon(dc, x, y, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawCircle(x, y, 10);
+        dc.setColor(color, color);
+        dc.fillPolygon([x + 1, y - 7, x - 3, y - 1, x - 6, y - 4, x - 2, y + 2, x + 2, y - 1, x + 5, y - 6]);
+    }
+
+    function drawRouteIcon(dc, x, y, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(x - 9, y + 8, x - 3, y + 2);
+        dc.drawLine(x - 3, y + 2, x - 3, y - 4);
+        dc.drawLine(x - 3, y - 4, x + 8, y - 8);
+        dc.setColor(color, color);
+        dc.fillCircle(x - 9, y + 8, 2.5);
+        dc.fillCircle(x + 8, y - 8, 2.5);
+    }
+
+    function drawStairsUpIcon(dc, x, y, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(x - 10, y + 8, x - 4, y + 8);
+        dc.drawLine(x - 4, y + 8, x - 4, y + 2);
+        dc.drawLine(x - 4, y + 2, x + 2, y + 2);
+        dc.drawLine(x + 2, y + 2, x + 2, y - 4);
+        dc.drawLine(x + 2, y - 4, x + 8, y - 4);
+        dc.drawLine(x + 8, y - 4, x + 8, y - 10);
+        dc.drawLine(x + 8, y - 10, x + 5, y - 7);
+        dc.drawLine(x + 8, y - 10, x + 11, y - 7);
+    }
+
+    function drawStairsDownIcon(dc, x, y, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(x - 10, y - 8, x - 4, y - 8);
+        dc.drawLine(x - 4, y - 8, x - 4, y - 2);
+        dc.drawLine(x - 4, y - 2, x + 2, y - 2);
+        dc.drawLine(x + 2, y - 2, x + 2, y + 4);
+        dc.drawLine(x + 2, y + 4, x + 8, y + 4);
+        dc.drawLine(x + 8, y + 4, x + 8, y + 10);
+        dc.drawLine(x + 8, y + 10, x + 5, y + 7);
+        dc.drawLine(x + 8, y + 10, x + 11, y + 7);
+    }
+
+    function drawTargetIcon(dc, x, y, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawCircle(x, y, 10);
+        dc.drawCircle(x, y, 6);
+        dc.setColor(color, color);
+        dc.fillCircle(x, y, 2.5);
+    }
+
+    function drawClockIcon(dc, x, y, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawCircle(x, y, 10);
+        dc.drawLine(x, y, x, y - 6);
+        dc.drawLine(x, y, x + 5, y + 2);
+    }
+
+    function drawMoveIcon(dc, x, y, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawCircle(x - 2, y - 9, 2.5);
+        dc.drawLine(x - 2, y - 6, x - 2, y + 1);
+        dc.drawLine(x - 2, y + 1, x - 7, y + 8);
+        dc.drawLine(x - 2, y + 1, x + 3, y + 8);
+        dc.drawLine(x - 2, y - 4, x + 6, y - 1);
+        dc.drawLine(x - 2, y - 4, x - 8, y - 7);
+    }
+
+    function drawLungsIcon(dc, x, y, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(x, y - 10, x, y - 4);
+        dc.drawArc(x - 6, y, 7, Graphics.ARC_CLOCKWISE, 90, 270);
+        dc.drawArc(x + 6, y, 7, Graphics.ARC_CLOCKWISE, 270, 90);
+        dc.drawLine(x - 6, y - 3, x - 10, y + 6);
+        dc.drawLine(x + 6, y - 3, x + 10, y + 6);
+    }
+
+    function drawStressIcon(dc, x, y, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(x - 10, y - 6, x - 4, y - 6);
+        dc.drawLine(x - 4, y - 6, x, y);
+        dc.drawLine(x, y, x + 4, y - 8);
+        dc.drawLine(x + 4, y - 8, x + 10, y - 8);
+        dc.drawLine(x - 10, y + 2, x - 4, y + 2);
+        dc.drawLine(x - 4, y + 2, x, y + 8);
+        dc.drawLine(x, y + 8, x + 4, y);
+        dc.drawLine(x + 4, y, x + 10, y);
+    }
+
+    function drawMoonIcon(dc, x, y, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawArc(x, y, 9, Graphics.ARC_CLOCKWISE, 60, 300);
+        dc.drawArc(x + 5, y, 7, Graphics.ARC_COUNTER_CLOCKWISE, 60, 300);
+    }
+
+    function drawFeelsLikeIcon(dc, x, y, color) {
+        drawThermoIcon(dc, x - 5, y, color);
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawCircle(x + 6, y - 4, 2.5);
+        dc.drawLine(x + 6, y - 1, x + 6, y + 5);
+        dc.drawLine(x + 6, y + 5, x + 2, y + 9);
+        dc.drawLine(x + 6, y + 5, x + 10, y + 9);
+    }
+
+    function drawDewIcon(dc, x, y, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(x, y - 10, x - 6, y + 2);
+        dc.drawLine(x, y - 10, x + 6, y + 2);
+        dc.drawArc(x, y + 2, 6, Graphics.ARC_CLOCKWISE, 0, 180);
+        dc.setColor(color, color);
+        dc.fillCircle(x, y + 3, 2);
+    }
+
+    function drawBarometerIcon(dc, x, y, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawArc(x, y + 6, 10, Graphics.ARC_CLOCKWISE, 180, 360);
+        dc.drawLine(x - 10, y + 6, x + 10, y + 6);
+        dc.drawLine(x, y + 6, x + 5, y - 2);
+        dc.setColor(color, color);
+        dc.fillCircle(x, y + 6, 2);
+    }
+
+    function drawCompassIcon(dc, x, y, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawCircle(x, y, 10);
+        dc.setColor(color, color);
+        dc.fillPolygon([x, y - 7, x + 3, y, x, y + 7, x - 3, y]);
+    }
+
+    function drawFlagIcon(dc, x, y, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(x - 6, y + 10, x - 6, y - 10);
+        dc.setColor(color, color);
+        dc.fillPolygon([x - 6, y - 10, x + 8, y - 6, x - 6, y - 2]);
+    }
+
+    function drawClimbIcon(dc, x, y, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(x - 10, y + 8, x - 2, y - 2);
+        dc.drawLine(x - 2, y - 2, x + 3, y - 6);
+        dc.drawLine(x + 3, y - 6, x + 10, y + 8);
+        dc.drawLine(x + 5, y - 10, x + 5, y - 2);
+        dc.drawLine(x + 5, y - 10, x + 9, y - 7);
+        dc.drawLine(x + 5, y - 10, x + 1, y - 7);
+    }
+
+    function drawO2Icon(dc, x, y, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawCircle(x, y, 10);
+        drawDropIcon(dc, x, y + 1, color);
+    }
+
+    function drawWeekIcon(dc, x, y, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawRectangle(x - 9, y - 8, 18, 16);
+        dc.drawLine(x - 9, y - 3, x + 9, y - 3);
+        dc.drawLine(x - 4, y - 10, x - 4, y - 6);
+        dc.drawLine(x + 4, y - 10, x + 4, y - 6);
+        dc.setColor(color, color);
+        dc.drawText(x, y + 4, Graphics.FONT_XTINY, "7", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+    }
+
+    function drawBellIcon(dc, x, y, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawArc(x, y, 8, Graphics.ARC_CLOCKWISE, 200, 340);
+        dc.drawLine(x - 8, y + 2, x + 8, y + 2);
+        dc.setColor(color, color);
+        dc.fillCircle(x, y + 5, 2.5);
+        dc.fillCircle(x, y - 9, 2);
+    }
+
+    function drawPrecipIcon(dc, x, y, kind, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        // cloud: top arc + flat base
+        dc.drawArc(x, y - 3, 7, Graphics.ARC_CLOCKWISE, 180, 360);
+        dc.drawLine(x - 7, y + 4, x + 7, y + 4);
+        if (kind == 8) { // rain: drops
+            dc.drawLine(x - 4, y + 7, x - 5, y + 11);
+            dc.drawLine(x, y + 7, x - 1, y + 11);
+            dc.drawLine(x + 4, y + 7, x + 3, y + 11);
+        } else if (kind == 9) { // snow: flakes
+            dc.fillCircle(x - 4, y + 8, 1.2);
+            dc.fillCircle(x, y + 10, 1.2);
+            dc.fillCircle(x + 4, y + 8, 1.2);
+        } else if (kind == 10) { // sleet: drop + flake
+            dc.drawLine(x - 4, y + 7, x - 5, y + 11);
+            dc.fillCircle(x, y + 9, 1.2);
+            dc.drawLine(x + 4, y + 7, x + 3, y + 11);
+        } else if (kind == 11) { // hail: pellets
+            dc.fillCircle(x - 4, y + 9, 1.6);
+            dc.fillCircle(x, y + 7, 1.6);
+            dc.fillCircle(x + 4, y + 9, 1.6);
+        } else { // freezing rain
+            dc.drawLine(x - 4, y + 7, x - 5, y + 11);
+            dc.fillCircle(x + 4, y + 9, 1.4);
+        }
     }
 
     function drawPanel(dc, x, y, width, height, fill) {
@@ -880,6 +1582,17 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         dc.drawLine(x, y - 6, x, y);
         dc.drawLine(x, y, x + 5, y + 3);
     }
+
+    // Body Battery: battery outline with a lightning bolt inside.
+    function drawBodyBatteryIcon(dc, x, y, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawRectangle(x - 12, y - 8, 21, 16);
+        dc.drawRectangle(x + 9, y - 4, 4, 8);
+        dc.setColor(color, color);
+        dc.fillPolygon([x - 3, y + 6, x + 1, y - 1, x - 2, y - 1, x - 6, y - 6, x - 2, y + 2, x + 1, y + 2]);
+    }
+
+    // SpO2: droplet (folosește drawDropIcon existent mai jos).
 
     function drawWeatherIcon(dc, x, y, weather) {
         var condition = weather == null ? Weather.CONDITION_UNKNOWN : weather.condition;

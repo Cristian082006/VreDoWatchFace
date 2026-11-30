@@ -1,10 +1,17 @@
 <properties xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/properties.xsd">
     <property id="showDigitalTime" type="boolean">false</property>
     <property id="useCustomComplications" type="boolean">false</property>
-    <property id="complication1" type="number">1</property>
-    <property id="complication2" type="number">2</property>
-    <property id="complication3" type="number">3</property>
-    <property id="complication4" type="number">4</property>
-    <property id="complication5" type="number">5</property>
-    <property id="complication6" type="number">6</property>
+    <property id="showDate" type="boolean">true</property>
+    <property id="top1" type="number">14</property>
+    <property id="top2" type="number">15</property>
+    <property id="top3" type="number">16</property>
+    <property id="top4" type="number">17</property>
+    <property id="complication1" type="number">18</property>
+    <property id="complication2" type="number">19</property>
+    <property id="complication3" type="number">20</property>
+    <property id="complication4" type="number">21</property>
+    <property id="complication5" type="number">22</property>
+    <property id="complication6" type="number">23</property>
+    <property id="weatherSource" type="number">0</property>
+    <property id="owmApiKey" type="string"></property>
 </properties>
