@@ -27,11 +27,10 @@
     <string id="DayOfWeek">Day of week</string>
     <string id="NextEvent">Next event</string>
     <string id="TotalCalories">Total calories</string>
-    <string id="Distance">Distance</string>
+    <string id="Distance">Daily distance</string>
     <string id="FloorsClimbed">Floors climbed</string>
     <string id="FloorsGoal">Floors goal</string>
     <string id="ActiveMinutesDay">Active minutes today</string>
-    <string id="MoveBar">Move bar</string>
     <string id="Respiration">Respiration</string>
     <string id="Stress">Stress</string>
     <string id="Recovery">Recovery</string>

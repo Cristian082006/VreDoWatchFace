@@ -14,6 +14,7 @@ using Toybox.WatchUi;
 using Toybox.Weather;
 
 class VreDoWatchFaceView extends WatchUi.WatchFace {
+    const APP_VERSION = "v1.0.9";
     var mEditMode = false;
     var mLowPower = false;
     var mValueFont = null;
@@ -387,7 +388,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         var pressure = current == null ? null : current.pressure;
         var uv = current == null ? null : current.uvIndex;
         var cloud = current == null ? null : current.cloudCover;
-        var values = [grouped(monitor.steps), value(heartRate, "--") + "bpm", altitude == null ? "--" : altitude.format("%d") + "m", grouped(activeCalories(monitor.calories)), weeklyMinutes, (stats.battery == null ? "--" : stats.battery.format("%d")) + "%", value(useOwm() && owmTemp != null ? owmTemp.toNumber() : (current == null ? null : current.temperature), "--") + "°", value(low, "--") + "/" + value(high, "--") + "°", value(current == null ? null : current.precipitationChance, "--") + "%", wind == null ? "--km/h" : (wind * 3.6).format("%d") + "km/h", value(useOwm() && owmHum != null ? owmHum.toNumber() : (current == null ? null : current.relativeHumidity), "--") + "%", dayOfWeekText(), value(monitor.calories, "--") + "kcal", monitor.distance == null ? "--m" : (monitor.distance / 1000).format("%d") + "km", value(monitor.floorsClimbed, "--"), value(monitor.floorsClimbedGoal, "--"), (monitor.activeMinutesDay == null || monitor.activeMinutesDay.total == null) ? "--m" : monitor.activeMinutesDay.total.format("%d") + "m", value(monitor.moveBarLevel, "--"), value(monitor.respirationRate, "--") + "br", value(monitor.stressScore, "--"), recoveryText(monitor.timeToRecovery), value(current == null ? null : current.feelsLikeTemperature, "--") + "°", value(current == null ? null : current.dewPoint, "--") + "°", value(uv, "--") + " UV", pressure == null ? "--hPa" : ((pressure > 2000 ? pressure / 100 : pressure).format("%d")) + "hPa", value(cloud, "--") + "%", value(current == null ? null : current.windBearing, "--") + "°", value(monitor.stepGoal, "--"), value(monitor.floorsDescended, "--"), value(monitor.metersClimbed, "--") + "m",
+        var values = [grouped(monitor.steps), value(heartRate, "--") + "bpm", altitude == null ? "--" : altitude.format("%d") + "m", grouped(activeCalories(monitor.calories)), weeklyMinutes, (stats.battery == null ? "--" : stats.battery.format("%d")) + "%", value(useOwm() && owmTemp != null ? owmTemp.toNumber() : (current == null ? null : current.temperature), "--") + "°", value(low, "--") + "/" + value(high, "--") + "°", value(current == null ? null : current.precipitationChance, "--") + "%", wind == null ? "--km/h" : (wind * 3.6).format("%d") + "km/h", value(useOwm() && owmHum != null ? owmHum.toNumber() : (current == null ? null : current.relativeHumidity), "--") + "%", dayOfWeekText(), value(monitor.calories, "--") + "kcal", distanceText(monitor.distance), value(monitor.floorsClimbed, "--"), value(monitor.floorsClimbedGoal, "--"), (monitor.activeMinutesDay == null || monitor.activeMinutesDay.total == null) ? "--m" : monitor.activeMinutesDay.total.format("%d") + "m", "--", value(monitor.respirationRate, "--") + "br", value(monitor.stressScore, "--"), recoveryText(monitor.timeToRecovery), value(current == null ? null : current.feelsLikeTemperature, "--") + "°", value(current == null ? null : current.dewPoint, "--") + "°", value(uv, "--") + " UV", pressure == null ? "--hPa" : ((pressure > 2000 ? pressure / 100 : pressure).format("%d")) + "hPa", value(cloud, "--") + "%", value(current == null ? null : current.windBearing, "--") + "°", value(monitor.stepGoal, "--"), value(monitor.floorsDescended, "--"), value(monitor.metersClimbed, "--") + "m",
             bodyBatteryText(),
             spo2Text(),
             vo2maxText(),
@@ -395,6 +396,13 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             weekOfYearText(),
             nextEventText()];
         return values;
+    }
+
+    // ActivityMonitor.Info.distance is reported in centimeters.
+    function distanceText(cm) {
+        if (cm == null) { return "--km"; }
+        if (cm < 100000) { return (cm / 100).format("%d") + "m"; }
+        return (cm / 100000.0).format("%.1f") + "km";
     }
 
     function dayOfWeekText() {
@@ -889,6 +897,8 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         var weekday = dateInfo.day_of_week.substring(0, 2).toUpper();
         var dateText = weekday + " " + dateInfo.day.format("%02d") + " " + dateInfo.month.toUpper();
         drawCenteredFitText(dc, left + width / 2, top + height / 2, dateText, mValueFont, width - 6, lowPower ? ink : accent);
+        dc.setColor(lowPower ? 0x55595D : 0x8A9099, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(left + width - 10, top + height + 9, mMetricFonts[7], APP_VERSION, Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     function fitTextFont(dc, text, maxWidth, preferredFont) {
