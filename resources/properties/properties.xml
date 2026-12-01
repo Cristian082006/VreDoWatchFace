@@ -14,4 +14,10 @@
     <property id="complication6" type="number">23</property>
     <property id="weatherSource" type="number">0</property>
     <property id="owmApiKey" type="string"></property>
+    <property id="owmCity" type="string"></property>
+    <property id="owmTemp" type="string"></property>
+    <property id="owmHumidity" type="string"></property>
+    <property id="owmWind" type="string"></property>
+    <property id="owmPlace" type="string"></property>
+    <property id="owmUpdated" type="string"></property>
 </properties>

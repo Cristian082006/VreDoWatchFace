@@ -1,8 +1,21 @@
 using Toybox.Application;
 using Toybox.Application.WatchFaceConfig;
+using Toybox.Background;
+using Toybox.Lang;
+using Toybox.System;
+using Toybox.Time;
 using Toybox.WatchUi;
 
+(:background)
 class VreDoWatchFaceApp extends Application.AppBase {
+    // OpenWeatherMap refresh interval in seconds. Set to the 5 minute minimum the
+    // system enforces for watch-face temporal events, so the place name and the
+    // weather follow the GPS position as closely as Connect IQ allows.
+    const OWM_REFRESH_SECONDS = 300;
+    // The system refuses temporal events less than 5 minutes away (and watch
+    // faces do not get the startup exception that watch-apps get).
+    const OWM_FIRST_FETCH_DELAY = 300;
+
     var mEditMode = false;
 
     function initialize() {
@@ -13,28 +26,93 @@ class VreDoWatchFaceApp extends Application.AppBase {
         if (state != null && state[:launchedFromWatchFaceSettingsEditor] == true) {
             mEditMode = true;
         }
-        var settings = WatchFaceConfig.getSettings(null);
-        if (settings != null && settings.styleId != null) {
-            Application.Properties.setValue("showDigitalTime", settings.styleId == 2);
-        }
+        // The system also calls onStart in the background process, where property
+        // writes and UI access are forbidden, so only background-safe calls here.
+        scheduleOwmRefresh(false);
     }
 
     function getInitialView() {
+        var settings = WatchFaceConfig.getSettings(null);
+        if (settings != null && settings.styleId != null) {
+            VreDoPropertyStore.setDigitalTime(settings.styleId == 2);
+        }
+        // Data may have been produced by the service while the app was not running.
+        var pending = Background.getBackgroundData();
+        if (pending != null) { VreDoPropertyStore.applyOwmData(pending); }
         var view = new VreDoWatchFaceView(mEditMode);
-        view.updateComplicationSettings(WatchFaceConfig.getSettings(null));
+        view.updateComplicationSettings(settings);
         return [ view, new VreDoWatchFaceDelegate(view) ];
     }
 
     function getSettingsView() {
-        // Settings (style, date, all 10 complications) are configured through the
-        // on-watch Data menu (watchface-config) or by tapping a complication.
-        // NOTE: reverse-geocoding from the phone is not possible here: the Networking
-        // module is not available to the 'watchface' app type.
+        // Settings (style, date, all 10 complications, weather source) are configured
+        // through the on-watch Data menu (watchface-config) or by tapping a complication.
+        // OpenWeatherMap data is fetched by a background service because the foreground
+        // part of a watch face cannot use networking.
         return null;
     }
 
     function onSettingsChanged() {
+        scheduleOwmRefresh(true);
         WatchUi.requestUpdate();
+    }
+
+    (:background)
+    function getServiceDelegate() {
+        return [ new VreDoOwmServiceDelegate() ];
+    }
+
+    function onBackgroundData(data) {
+        if (VreDoPropertyStore.applyOwmData(data)) {
+            WatchUi.requestUpdate();
+        }
+    }
+
+    // Registers (or cancels) the periodic OpenWeatherMap fetch. Only the active
+    // watch face gets temporal events, so this is re-applied on every start.
+    function scheduleOwmRefresh(immediate as Lang.Boolean) as Void {
+        if (Application.Properties.getValue("weatherSource") != 1) {
+            Background.deleteTemporalEvent();
+            return;
+        }
+        // onStart() also runs in the background process, so do not overwrite the
+        // event the service already queued for itself.
+        if (!immediate && Background.getTemporalEventRegisteredTime() != null) { return; }
+        var delay = immediate ? OWM_FIRST_FETCH_DELAY : OWM_REFRESH_SECONDS;
+        try {
+            Background.registerForTemporalEvent(new Time.Duration(delay));
+        } catch (e) {
+            // A temporal event fired recently; fall back to the regular interval.
+            try {
+                Background.registerForTemporalEvent(new Time.Duration(OWM_REFRESH_SECONDS));
+            } catch (e2) {
+                System.println("VreDo OWM: could not schedule refresh");
+            }
+        }
+    }
+}
+
+// Property writes must not happen inside the (:background) application class: the
+// VM rejects object-store writes coming from background-annotated functions, even
+// when the app is running in the foreground. These helpers run un-annotated.
+class VreDoPropertyStore {
+    static function setDigitalTime(show as Lang.Boolean) as Void {
+        Application.Properties.setValue("showDigitalTime", show);
+    }
+
+    // Copies the values returned by the background service into app properties.
+    static function applyOwmData(data) as Lang.Boolean {
+        if (data == null || !(data instanceof Lang.Dictionary)) { return false; }
+        var keys = ["owmTemp", "owmHumidity", "owmWind", "owmPlace", "owmUpdated"];
+        var changed = false;
+        for (var i = 0; i < keys.size(); i += 1) {
+            var value = data[keys[i]];
+            if (value != null) {
+                Application.Properties.setValue(keys[i], value.toString());
+                changed = true;
+            }
+        }
+        return changed;
     }
 }
 

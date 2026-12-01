@@ -34,6 +34,12 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     var mWeatherCache = null;
     var mWeatherRefreshTimer = null;
     var mPositionCache = null;
+    var mPositionQuality = null;
+    // Last confirmed place. The label only moves after a real (>3 km) move, so a
+    // noisy indoor GPS fix cannot make it jump between neighbouring villages.
+    var mLocationAnchorLat = null;
+    var mLocationAnchorLon = null;
+    var mLocationAnchorName = null;
     var mIsSmallDevice = false;
     var mScreenScale = 1.0;
     var mConfiguredComplications = [null, null, null, null, null, null, null, null, null, null];
@@ -104,6 +110,8 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         var cy = h / 2;
         var clock = System.getClockTime();
         var weather = getWeatherSnapshot();
+        // One property read pass per frame; reused by all weather/complication slots.
+        refreshOwmCache();
 
         drawAnalogFace(drawDc, cx, cy, clock, weather, mLowPower);
     }
@@ -119,6 +127,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             mWeatherUpdateTime = Time.now();
             var positionInfo = Position.getInfo();
             mPositionCache = positionInfo == null ? null : positionInfo.position;
+            mPositionQuality = positionInfo == null ? null : positionInfo.accuracy;
             mWeatherRefreshTimer = timer;
         }
         return mWeatherCache;
@@ -371,7 +380,8 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             owmTemp = owmProp("owmTemp");
             owmHum = owmProp("owmHumidity");
             owmWindKmh = owmProp("owmWind");
-            if (owmWindKmh != null) { wind = owmWindKmh.toNumber() / 3.6; }
+            var owmWind = owmWindKmh == null ? null : owmWindKmh.toNumber();
+            if (owmWind != null) { wind = owmWind / 3.6; }
         }
         var solar = nextSunEvent(current);
         var pressure = current == null ? null : current.pressure;
@@ -969,14 +979,44 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         }
     }
 
-    // OpenWeatherMap data synced from the phone via Properties (set in the web settings page).
+    // OpenWeatherMap data fetched by the background service and stored in properties.
+    // Reading app properties is relatively slow on a real device and onUpdate()
+    // evaluates this many times per frame (including always-on redraws), so the
+    // values are read once per frame and reused by every complication slot.
+    var mOwmLoaded = false;
+    var mOwmEnabled = false;
+    var mOwmValues = null;
+
+    function refreshOwmCache() {
+        mOwmLoaded = true;
+        mOwmEnabled = false;
+        mOwmValues = null;
+        if (Application.Properties.getValue("weatherSource") != 1) { return; }
+        var values = {};
+        var keys = ["owmTemp", "owmHumidity", "owmWind", "owmPlace", "owmUpdated"];
+        for (var i = 0; i < keys.size(); i += 1) {
+            var v = Application.Properties.getValue(keys[i]);
+            if (v == null) { continue; }
+            v = v.toString();
+            // Unset string properties come back as "" (not null), so treat blanks as missing.
+            if (v.length() > 0) { values[keys[i]] = v; }
+        }
+        if (values["owmTemp"] == null) { return; }
+        // Data older than a few hours is ignored so a failed refresh falls back to Garmin.
+        var updated = values["owmUpdated"];
+        var seconds = updated == null ? null : updated.toNumber();
+        if (seconds != null && Time.now().value() - seconds > 3 * 60 * 60) { return; }
+        mOwmValues = values;
+        mOwmEnabled = true;
+    }
+
     function useOwm() {
-        return Application.Properties.getValue("weatherSource") == 1 &&
-               Application.Properties.getValue("owmTemp") != null;
+        if (!mOwmLoaded) { refreshOwmCache(); }
+        return mOwmEnabled;
     }
     function owmProp(key) {
-        var v = Application.Properties.getValue(key);
-        return v == null ? null : v.toString();
+        if (!mOwmLoaded) { refreshOwmCache(); }
+        return mOwmValues == null ? null : mOwmValues[key];
     }
 
     function weatherLocation(weather) {
@@ -987,16 +1027,53 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         }
         // Live GPS fix first (updates continuously), weather observation position as fallback.
         var place = weather == null ? null : weather.observationLocationName;
-        var location = mPositionCache != null ? mPositionCache
-                     : (weather == null ? null : weather.observationLocationPosition);
-        var degrees = null;
-        if (location != null) {
-            degrees = location.toDegrees();
+        var hasGps = mPositionCache != null;
+        var gpsGood = hasGps && (mPositionQuality == Position.QUALITY_GOOD ||
+                                 mPositionQuality == Position.QUALITY_USABLE);
+        var gpsTrusted = gpsGood || (hasGps && (mPositionQuality == null ||
+                                                mPositionQuality == Position.QUALITY_LAST_KNOWN));
+
+        var location = null;
+        var usingWeatherFallback = false;
+        if (gpsTrusted) {
+            location = mPositionCache;
+        } else {
+            // A poor or unavailable indoor fix must not move a confirmed label.
+            if (mLocationAnchorName != null) { return mLocationAnchorName; }
+            location = weather == null ? null : weather.observationLocationPosition;
+            usingWeatherFallback = location != null;
         }
+
+        var degrees = location == null ? null : location.toDegrees();
         // In Romania, refine the weather position to commune level with the local UAT database.
         if (degrees != null && degrees.size() >= 2 && inRomania(degrees[0], degrees[1])) {
+            // Hysteresis: jitter near the last place keeps the same label instead of
+            // flipping to the next village every time the position is refreshed.
+            // Use a wider radius (~6.6 km) for LAST_KNOWN (often coarse Wi-Fi/cell indoors).
+            if (mLocationAnchorName != null) {
+                var anchorLat = degrees[0] - mLocationAnchorLat;
+                var anchorLon = (degrees[1] - mLocationAnchorLon) * 0.70;
+                var threshold = gpsGood ? 0.0009 : 0.0036;
+                if (anchorLat * anchorLat + anchorLon * anchorLon < threshold) {
+                    return mLocationAnchorName;
+                }
+            }
             var city = nearestRomanianCity(degrees[0], degrees[1]);
-            if (city != null) { return city; }
+            if (mLocDone) {
+                if (city != null) {
+                    // Anchor on a finished scan from a trusted GPS fix or initial weather fallback.
+                    if (gpsTrusted || (usingWeatherFallback && mLocationAnchorName == null)) {
+                        mLocationAnchorLat = degrees[0];
+                        mLocationAnchorLon = degrees[1];
+                        mLocationAnchorName = city;
+                    }
+                    return city;
+                }
+            } else if (mLocationAnchorName != null) {
+                // The scan runs over several frames; keep the confirmed label
+                // instead of showing the partial best (which jumps between chunks).
+                return mLocationAnchorName;
+            }
         }
         if (place != null && place.length() > 0) { return place; }
         if (degrees != null && degrees.size() >= 2) {
@@ -1024,7 +1101,8 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     // Caută cea mai apropiată localitate direct în stringurile compacte din resources.
     // Scanarea e incrementală (câte un chunk per apel) și cache-uită pe poziție,
     // ca să nu depășească watchdog-ul într-un singur onUpdate.
-    var mLocKey = null;
+    var mLocKeyLat = null;
+    var mLocKeyLon = null;
     var mLocName = null;
     var mLocDone = false;
     var mLocChunk = 0;
@@ -1032,10 +1110,15 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     var mLocClosest = null;
 
     function nearestRomanianCity(lat, lon) {
-        var key = lat.format("%.3f") + "," + lon.format("%.3f");
-        if (mLocDone && key == mLocKey) { return mLocName; }
-        if (key != mLocKey) {
-            mLocKey = key;
+        // Compare integer milli-degrees: numeric comparison is reliable, while
+        // comparing freshly built Strings with == is not (different objects).
+        var keyLat = (lat * 1000).toNumber();
+        var keyLon = (lon * 1000).toNumber();
+        var samePosition = mLocKeyLat != null && mLocKeyLat == keyLat && mLocKeyLon == keyLon;
+        if (mLocDone && samePosition) { return mLocName; }
+        if (!samePosition) {
+            mLocKeyLat = keyLat;
+            mLocKeyLon = keyLon;
             mLocDone = false;
             mLocChunk = 0;
             mLocBest = 0.08;
@@ -1046,7 +1129,11 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
                    :locdata16, :locdata17, :locdata18, :locdata19, :locdata20, :locdata21, :locdata22, :locdata23,
                    :locdata24, :locdata25, :locdata26, :locdata27, :locdata28, :locdata29, :locdata30, :locdata31,
                    :locdata32, :locdata33, :locdata34, :locdata35, :locdata36, :locdata37];
-        if (mLocChunk < ids.size()) {
+        // A watch face only redraws about once a minute, so scanning one chunk per
+        // redraw took tens of minutes to resolve. Scan as many chunks as fit in a
+        // small time budget instead; the rest continues on the next redraw.
+        var deadline = System.getTimer() + 40;
+        while (mLocChunk < ids.size() && System.getTimer() < deadline) {
             var chunk = WatchUi.loadResource(Rez.Strings[ids[mLocChunk]]);
             mLocChunk += 1;
             if (chunk != null) {
@@ -1064,7 +1151,10 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
                             var dlat = lat - la;
                             var dlon = (lon - lo) * 0.70;
                             var score = dlat * dlat + dlon * dlon;
-                            if (score < mLocBest) { mLocBest = score; mLocClosest = entry.substring(0, c1); }
+                            if (score < mLocBest) {
+                                mLocBest = score;
+                                mLocClosest = entry.substring(0, c1);
+                            }
                         }
                     }
                     if (semi == null) { break; }
@@ -1108,10 +1198,13 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         var owmT2 = useOwm() ? owmProp("owmTemp") : null;
         drawText(dc, 275, 88, value(owmT2 != null ? owmT2.toNumber() : (weather == null ? null : weather.temperature), "--") + "°C", mTempFont, textColor);
         var upd = useOwm() ? owmProp("owmUpdated") : weatherUpdateText();
-        if (upd != null && useOwm()) {
-            var t = new Time.Moment(upd.toNumber());
+        var updSeconds = upd == null ? null : upd.toNumber();
+        if (updSeconds != null) {
+            var t = new Time.Moment(updSeconds);
             var gi = Gregorian.info(t, Time.FORMAT_SHORT);
             upd = "upd " + gi.hour.format("%02d") + ":" + gi.min.format("%02d");
+        } else {
+            upd = useOwm() ? null : upd;
         }
         if (upd != null) {
             drawText(dc, 275, 112, upd, mMetricFonts[7], lowPower ? textColor : 0x8A9099);
