@@ -14,7 +14,7 @@ using Toybox.WatchUi;
 using Toybox.Weather;
 
 class VreDoWatchFaceView extends WatchUi.WatchFace {
-    const APP_VERSION = "v1.1.0";
+    const APP_VERSION = "v1.2.0";
     var mEditMode = false;
     var mLowPower = false;
     var mValueFont = null;
@@ -448,6 +448,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
 
     function recoveryText(mins) {
         if (mins == null) { return "--"; }
+        if (mins > 5000) { mins = mins / 60; } // unii provideri trimit secunde
         if (mins >= 120) { return (mins / 60).format("%d") + "h"; }
         return mins.format("%d") + "m";
     }
@@ -1155,7 +1156,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         // A watch face only redraws about once a minute, so scanning one chunk per
         // redraw took tens of minutes to resolve. Scan as many chunks as fit in a
         // small time budget instead; the rest continues on the next redraw.
-        var deadline = System.getTimer() + 40;
+        var deadline = System.getTimer() + 150;
         while (mLocChunk < ids.size() && System.getTimer() < deadline) {
             var chunk = WatchUi.loadResource(Rez.Strings[ids[mLocChunk]]);
             mLocChunk += 1;

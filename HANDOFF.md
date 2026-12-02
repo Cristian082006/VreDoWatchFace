@@ -1,0 +1,39 @@
+# VreDo Watch Face — Handoff
+
+Repo: https://github.com/Cristian082006/VreDoWatchFace (branch `master`, `gh-pages` = settings page)
+Target: Garmin fenix847mm (Fenix 8 47mm; also builds for fenix7). SDK: ConnectIQ 9.3.0 (mac) at `~/Library/Application Support/Garmin/ConnectIQ/Sdks/connectiq-sdk-mac-9.3.0-2026-10-20-95888f262`
+
+## Build commands
+```bash
+export JAVA_HOME=/opt/homebrew/opt/openjdk PATH=/opt/homebrew/opt/openjdk/bin:$PATH
+SDK=~/Library/Application\ Support/Garmin/ConnectIQ/Sdks/connectiq-sdk-mac-9.3.0-2026-10-20-95888f262
+# debug (simulator / sideload)
+$SDK/bin/monkeyc -d fenix847mm -f monkey.jungle -o /tmp/VreDoDev.prg -y ~/.garmin-keys/vredo_key.der -w
+# release for dashboard (Fenix 8 only: copy repo to /tmp/VreDoStore, delete fenix7 product line from manifest.xml)
+$SDK/bin/monkeyc -r -e -f monkey.jungle -o /private/tmp/VreDo-fenix8-release.iq -y ~/.garmin-keys/vredo_key.der -w
+```
+Developer key (persistent): `~/.garmin-keys/vredo_key.der` (+ `.pem`). NEVER regenerate — updates to the published app require the same key. App ID: `201c0cb7-2566-4cc4-9efd-4c3b408730ee` (manifest.xml).
+
+## Simulator
+- Start: `SDK/bin/ConnectIQ.app/Contents/MacOS/simulator` (via background process, with `caffeinate` so the display doesn't sleep). Only the FIRST `monkeydo` after a simulator start runs the app — restart the simulator between runs.
+- Run: `$SDK/bin/monkeydo /tmp/VreDoDev.prg fenix847mm`
+
+## Features (all implemented & tested)
+- 2 styles: Analog / Digital (`resources/configs/watchface.xml` styles; property `showDigitalTime`).
+- 10 complication slots (6 bottom + 4 top), editable on-watch (Data menu = native types from watchface.xml; tap a slot = custom 38-option menu in VreDoWatchFaceApp.mc) AND in Connect IQ phone settings (`resources/settings/settings.xml`, 10 lists, values 0–37). Lists are kept in sync (watch menu = settings.xml entries).
+- 38 metrics with unique icons (kinds 0–38 in drawMetricIcon): steps, HR, elevation, calories, active min, battery, temp, low/high, rain chance, wind, humidity, day of week, next event, notifications, distance, floors, etc. VO2max = text + small "vo2max" label, no icon.
+- Weather: Garmin Weather (5-min cache refresh, `getWeatherSnapshot`), plus optional OpenWeatherMap via web settings page (https://cristian082006.github.io/VreDoWatchFace/settings.html) — phone fetches OWM, saves `owmTemp`/`owmPlace`/etc to Properties; watch uses them when `weatherSource=1`.
+- Precip forecast: current → hourly 48h → daily up to 14 days; label Rain/Snow/Sleet/Hail/FrzRain + "acum"/"in Xh"/"in Xz".
+- Location: OWM place → GPS + local DB (`resources/strings/locations.xml`, 3028 UATs, incremental time-budgeted scan in `nearestRomanianCity`, 150 ms/redraw) if in Romania → Garmin `observationLocationName` → coordinates. Abroad: Garmin weather name (city-level).
+- "upd HH:MM" small text under current temperature = last weather update time.
+- Version on screen (under date): `APP_VERSION` const in VreDoWatchFaceView.mc:17 — **bump manually every release** (currently v1.2.0).
+- Recovery time: hours if >= 120 min (values > 5000 treated as seconds).
+- Race predictors shown in minutes. Weekly run/bike in km. Sunrise/sunset, pace predictors, golf, forecast 1-3 day, current-temp removed from Data menu; single "blank" (INVALID) entry at top of each slot list.
+
+## Store materials
+`/private/tmp/vredo_store/`: `screenshot_analog_454.jpg` (36 KB), `screenshot_digital_454.jpg` (36 KB), `cover_1080.jpg` (111 KB) — all < 150 KB; `description.txt`; `settings.html`.
+Dashboard: Add New App → upload `/private/tmp/VreDo-fenix8-release.iq`, images from vredo_store, description from description.txt, additional info link = settings page URL.
+
+## Known limitations
+- `Toybox.Networking` is NOT available in watchface app type — no HTTP from the watch; OWM only via the web settings page on the phone.
+- Location DB covers Romania UAT seats only; abroad = Garmin city name.

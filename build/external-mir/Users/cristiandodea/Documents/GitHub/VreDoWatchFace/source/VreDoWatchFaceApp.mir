@@ -199,306 +199,298 @@ _Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc
         ret %tmp.52;
 _Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_34_30_45_4_stop:
     }
-    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 47; @symbol_functiondef = [getSettingsView,47,13,28]; ]
-    function getSettingsView() {
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_47_31_53_4_start:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 52 8 ]
-        %tmp.1 = null;
-        ret %tmp.1;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_47_31_53_4_stop:
-    }
-    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 55; @symbol_functiondef = [onSettingsChanged,55,13,30]; ]
+    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 51; @symbol_functiondef = [onSettingsChanged,51,13,30]; ]
     function onSettingsChanged() {
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_55_33_58_4_start:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 56 8 ]
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_51_33_54_4_start:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 52 8 ]
         %tmp.1 = self;
-        symbol [ scheduleOwmRefresh %tmp.2 56 8 26 ];
+        symbol [ scheduleOwmRefresh %tmp.2 52 8 26 ];
         %tmp.2 = getv function %tmp.1 :scheduleOwmRefresh;
         %tmp.3 = true;
         invoke %tmp.1 %tmp.2(%tmp.3);
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 57 8 ]
-        symbol [ WatchUi %tmp.4 57 8 15 ];
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 53 8 ]
+        symbol [ WatchUi %tmp.4 53 8 15 ];
         %tmp.4 = getm $.Toybox.WatchUi;
-        symbol [ requestUpdate %tmp.5 57 16 29 ];
+        symbol [ requestUpdate %tmp.5 53 16 29 ];
         %tmp.5 = getv function %tmp.4 :requestUpdate;
         invoke %tmp.4 %tmp.5();
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_55_33_58_4_stop:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_51_33_54_4_stop:
     }
-    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 61; background = true; @symbol_functiondef = [getServiceDelegate,61,13,31]; ]
+    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 57; background = true; @symbol_functiondef = [getServiceDelegate,57,13,31]; ]
     function getServiceDelegate() {
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_61_34_63_4_start:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 62 8 ]
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_57_34_59_4_start:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 58 8 ]
         %tmp.1 = newa 1;
-        symbol [ VreDoOwmServiceDelegate %tmp.5 62 21 44 ];
+        symbol [ VreDoOwmServiceDelegate %tmp.5 58 21 44 ];
         %tmp.5 = getv ? :VreDoOwmServiceDelegate;
         %tmp.2 = newc %tmp.5 ();
         %tmp.6 = dup %tmp.1;
         %tmp.7 = aputv %tmp.6 0 %tmp.2;
         ret %tmp.7;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_61_34_63_4_stop:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_57_34_59_4_stop:
     }
-    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 65; @symbol_functiondef = [onBackgroundData,65,13,29]; @symbol_param<0> = [data,65,30,34]; ]
+    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 61; @symbol_functiondef = [onBackgroundData,61,13,29]; @symbol_param<0> = [data,61,30,34]; ]
     function onBackgroundData(data) {
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_65_36_69_4_start:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 66 8 ]
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_66_8_68_8_if_stmt:
-        symbol [ VreDoPropertyStore %tmp.2 66 12 30 ];
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_61_36_65_4_start:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 62 8 ]
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_62_8_64_8_if_stmt:
+        symbol [ VreDoPropertyStore %tmp.2 62 12 30 ];
         %tmp.2 = getv ? :VreDoPropertyStore;
-        symbol [ applyOwmData %tmp.3 66 31 43 ];
+        symbol [ applyOwmData %tmp.3 62 31 43 ];
         %tmp.3 = getv function %tmp.2 :applyOwmData;
         %tmp.4 = lgetv %data;
-        symbol [ data %tmp.4 66 44 48 ];
+        symbol [ data %tmp.4 62 44 48 ];
         %tmp.5 = invoke %tmp.2 %tmp.3(%tmp.4);
-        bf %tmp.5 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_66_8_68_8_if_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_66_8_68_8_if_true:
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_66_51_68_8_start:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 67 12 ]
-        symbol [ WatchUi %tmp.6 67 12 19 ];
+        bf %tmp.5 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_62_8_64_8_if_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_62_8_64_8_if_true:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_62_51_64_8_start:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 63 12 ]
+        symbol [ WatchUi %tmp.6 63 12 19 ];
         %tmp.6 = getm $.Toybox.WatchUi;
-        symbol [ requestUpdate %tmp.7 67 20 33 ];
+        symbol [ requestUpdate %tmp.7 63 20 33 ];
         %tmp.7 = getv function %tmp.6 :requestUpdate;
         invoke %tmp.6 %tmp.7();
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_66_51_68_8_stop:
-        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_66_8_68_8_if_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_66_8_68_8_if_end:
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_65_36_69_4_stop:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_62_51_64_8_stop:
+        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_62_8_64_8_if_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_62_8_64_8_if_end:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_61_36_65_4_stop:
     }
-    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 73; @symbol_functiondef = [scheduleOwmRefresh,73,13,31]; @symbol_param<0> = [immediate,73,32,41]; @symbol_param<0>_type<0> = [Lang,73,45,49]; @symbol_param<0>_type<1> = [Boolean,73,50,57]; ]
+    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 69; @symbol_functiondef = [scheduleOwmRefresh,69,13,31]; @symbol_param<0> = [immediate,69,32,41]; @symbol_param<0>_type<0> = [Lang,69,45,49]; @symbol_param<0>_type<1> = [Boolean,69,50,57]; ]
     function scheduleOwmRefresh(immediate as Lang.Boolean) as Void {
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_73_67_92_4_start:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 74 8 ]
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_74_8_77_8_if_stmt:
-        symbol [ Application %tmp.1 74 12 23 ];
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_69_67_88_4_start:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 70 8 ]
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_70_8_73_8_if_stmt:
+        symbol [ Application %tmp.1 70 12 23 ];
         %tmp.1 = getm $.Toybox.Application;
-        symbol [ Properties %tmp.2 74 24 34 ];
+        symbol [ Properties %tmp.2 70 24 34 ];
         %tmp.2 = getv %tmp.1 :Properties;
-        symbol [ getValue %tmp.3 74 35 43 ];
+        symbol [ getValue %tmp.3 70 35 43 ];
         %tmp.3 = getv function %tmp.2 :getValue;
         %tmp.4 = "weatherSource";
         %tmp.5 = invoke %tmp.2 %tmp.3(%tmp.4);
         %tmp.6 = 1;
         %tmp.7 = ne %tmp.5 %tmp.6;
-        bf %tmp.7 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_74_8_77_8_if_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_74_8_77_8_if_true:
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_74_67_77_8_start:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 75 12 ]
-        symbol [ Background %tmp.8 75 12 22 ];
+        bf %tmp.7 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_70_8_73_8_if_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_70_8_73_8_if_true:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_70_67_73_8_start:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 71 12 ]
+        symbol [ Background %tmp.8 71 12 22 ];
         %tmp.8 = getm $.Toybox.Background;
-        symbol [ deleteTemporalEvent %tmp.9 75 23 42 ];
+        symbol [ deleteTemporalEvent %tmp.9 71 23 42 ];
         %tmp.9 = getv function %tmp.8 :deleteTemporalEvent;
         invoke %tmp.8 %tmp.9();
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 76 12 ]
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 72 12 ]
         ret ?;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_74_67_77_8_stop:
-        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_74_8_77_8_if_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_74_8_77_8_if_end:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 80 8 ]
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_80_8_80_89_if_stmt:
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_80_12_80_73_begin:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_70_67_73_8_stop:
+        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_70_8_73_8_if_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_70_8_73_8_if_end:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 76 8 ]
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_76_8_76_89_if_stmt:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_76_12_76_73_begin:
         %tmp.10 = lgetv %immediate;
-        symbol [ immediate %tmp.10 80 13 22 ];
+        symbol [ immediate %tmp.10 76 13 22 ];
         %tmp.11 = not %tmp.10;
-        bf %tmp.11 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_80_8_80_89_if_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_80_26_80_73_true:
-        symbol [ Background %tmp.12 80 26 36 ];
+        bf %tmp.11 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_76_8_76_89_if_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_76_26_76_73_true:
+        symbol [ Background %tmp.12 76 26 36 ];
         %tmp.12 = getm $.Toybox.Background;
-        symbol [ getTemporalEventRegisteredTime %tmp.13 80 37 67 ];
+        symbol [ getTemporalEventRegisteredTime %tmp.13 76 37 67 ];
         %tmp.13 = getv function %tmp.12 :getTemporalEventRegisteredTime;
         %tmp.14 = invoke %tmp.12 %tmp.13();
         %tmp.15 = null;
         %tmp.16 = ne %tmp.14 %tmp.15;
         push %tmp.16;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_80_26_80_73_end:
-        %tmp.17 = phi [%tmp.11 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_80_12_80_73_begin] [%tmp.16 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_80_26_80_73_true] [%tmp.17 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_80_26_80_73_end];
-        bf %tmp.17 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_80_8_80_89_if_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_80_8_80_89_if_true:
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_80_79_80_89_start:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 80 81 ]
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_76_26_76_73_end:
+        %tmp.17 = phi [%tmp.11 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_76_12_76_73_begin] [%tmp.16 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_76_26_76_73_true] [%tmp.17 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_76_26_76_73_end];
+        bf %tmp.17 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_76_8_76_89_if_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_76_8_76_89_if_true:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_76_79_76_89_start:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 76 81 ]
         ret ?;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_80_79_80_89_stop:
-        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_80_8_80_89_if_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_80_8_80_89_if_end:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 81 8 ]
-        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_73_67_92_4_start" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_73_67_92_4_stop" ]
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_76_79_76_89_stop:
+        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_76_8_76_89_if_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_76_8_76_89_if_end:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 77 8 ]
+        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_69_67_88_4_start" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_69_67_88_4_stop" ]
         %delay.1 = local;
-        symbol [ delay %delay.1 81 12 17 ];
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_81_20_81_56_begin:
+        symbol [ delay %delay.1 77 12 17 ];
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_77_20_77_56_begin:
         %tmp.18 = lgetv %immediate;
-        symbol [ immediate %tmp.18 81 20 29 ];
-        bf %tmp.18 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_81_20_81_56_else_false;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_81_20_81_56_true:
-        symbol [ OWM_FIRST_FETCH_DELAY %tmp.20 81 32 53 ];
+        symbol [ immediate %tmp.18 77 20 29 ];
+        bf %tmp.18 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_77_20_77_56_else_false;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_77_20_77_56_true:
+        symbol [ OWM_FIRST_FETCH_DELAY %tmp.20 77 32 53 ];
         %tmp.20 = getv ? :OWM_FIRST_FETCH_DELAY;
         push %tmp.20;
-        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_81_20_81_56_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_81_20_81_56_else_false:
-        symbol [ OWM_REFRESH_SECONDS %tmp.22 81 56 75 ];
+        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_77_20_77_56_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_77_20_77_56_else_false:
+        symbol [ OWM_REFRESH_SECONDS %tmp.22 77 56 75 ];
         %tmp.22 = getv ? :OWM_REFRESH_SECONDS;
         push %tmp.22;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_81_20_81_56_end:
-        %tmp.23 = phi [%tmp.18 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_81_20_81_56_begin] [%tmp.20 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_81_20_81_56_true] [%tmp.22 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_81_20_81_56_else_false] [%tmp.23 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_81_20_81_56_end];
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_77_20_77_56_end:
+        %tmp.23 = phi [%tmp.18 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_77_20_77_56_begin] [%tmp.20 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_77_20_77_56_true] [%tmp.22 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_77_20_77_56_else_false] [%tmp.23 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_77_20_77_56_end];
         lputv %delay.1 %tmp.23;
-        symbol [ delay %delay.1 81 12 17 ];
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 82 8 ]
-        try @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_8_91_8_beginTry @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_8_91_8_endTry @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_8_91_8_catch @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_8_91_8_finally;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_8_91_8_beginTry:
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_12_84_8_start:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 83 12 ]
-        symbol [ Background %tmp.24 83 12 22 ];
+        symbol [ delay %delay.1 77 12 17 ];
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 78 8 ]
+        try @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_78_8_87_8_beginTry @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_78_8_87_8_endTry @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_78_8_87_8_catch @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_78_8_87_8_finally;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_78_8_87_8_beginTry:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_78_12_80_8_start:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 79 12 ]
+        symbol [ Background %tmp.24 79 12 22 ];
         %tmp.24 = getm $.Toybox.Background;
-        symbol [ registerForTemporalEvent %tmp.25 83 23 47 ];
+        symbol [ registerForTemporalEvent %tmp.25 79 23 47 ];
         %tmp.25 = getv function %tmp.24 :registerForTemporalEvent;
-        symbol [ Time %tmp.28 83 52 56 ];
+        symbol [ Time %tmp.28 79 52 56 ];
         %tmp.28 = getm $.Toybox.Time;
-        symbol [ Duration %tmp.29 83 57 65 ];
+        symbol [ Duration %tmp.29 79 57 65 ];
         %tmp.29 = getv function ? %tmp.28 :Duration;
         %tmp.30 = lgetv %delay.1;
-        symbol [ delay %tmp.30 83 66 71 ];
+        symbol [ delay %tmp.30 79 66 71 ];
         %tmp.26 = newc %tmp.29 (%tmp.30);
         invoke %tmp.24 %tmp.25(%tmp.26);
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_12_84_8_stop:
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_8_91_8_endTry:
-        jsr @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_8_91_8_finally;
-        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_8_91_8_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_8_91_8_catch:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_78_12_80_8_stop:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_78_8_87_8_endTry:
+        jsr @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_78_8_87_8_finally;
+        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_78_8_87_8_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_78_8_87_8_catch:
         %tmp.31 = exception;
         push %tmp.31;
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 84 10 ]
-        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_8_91_8_catch" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_84_10_91_8_end" ]
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 80 10 ]
+        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_78_8_87_8_catch" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_80_10_87_8_end" ]
         %e.2 = local;
-        symbol [ e %e.2 84 17 18 ];
+        symbol [ e %e.2 80 17 18 ];
         %tmp.32 = dup %tmp.31;
         lputv %e.2 %tmp.32;
-        symbol [ e %e.2 84 17 18 ];
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_84_20_91_8_start:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 86 12 ]
-        try @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_86_12_90_12_beginTry @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_86_12_90_12_endTry @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_86_12_90_12_catch @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_86_12_90_12_finally;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_86_12_90_12_beginTry:
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_86_16_88_12_start:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 87 16 ]
-        symbol [ Background %tmp.33 87 16 26 ];
+        symbol [ e %e.2 80 17 18 ];
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_80_20_87_8_start:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 82 12 ]
+        try @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_12_86_12_beginTry @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_12_86_12_endTry @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_12_86_12_catch @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_12_86_12_finally;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_12_86_12_beginTry:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_16_84_12_start:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 83 16 ]
+        symbol [ Background %tmp.33 83 16 26 ];
         %tmp.33 = getm $.Toybox.Background;
-        symbol [ registerForTemporalEvent %tmp.34 87 27 51 ];
+        symbol [ registerForTemporalEvent %tmp.34 83 27 51 ];
         %tmp.34 = getv function %tmp.33 :registerForTemporalEvent;
-        symbol [ Time %tmp.37 87 56 60 ];
+        symbol [ Time %tmp.37 83 56 60 ];
         %tmp.37 = getm $.Toybox.Time;
-        symbol [ Duration %tmp.38 87 61 69 ];
+        symbol [ Duration %tmp.38 83 61 69 ];
         %tmp.38 = getv function ? %tmp.37 :Duration;
-        symbol [ OWM_REFRESH_SECONDS %tmp.40 87 70 89 ];
+        symbol [ OWM_REFRESH_SECONDS %tmp.40 83 70 89 ];
         %tmp.40 = getv ? :OWM_REFRESH_SECONDS;
         %tmp.35 = newc %tmp.38 (%tmp.40);
         invoke %tmp.33 %tmp.34(%tmp.35);
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_86_16_88_12_stop:
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_86_12_90_12_endTry:
-        jsr @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_86_12_90_12_finally;
-        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_86_12_90_12_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_86_12_90_12_catch:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_16_84_12_stop:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_12_86_12_endTry:
+        jsr @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_12_86_12_finally;
+        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_12_86_12_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_12_86_12_catch:
         %tmp.41 = exception;
         push %tmp.41;
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 88 14 ]
-        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_86_12_90_12_catch" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_88_14_90_12_end" ]
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 84 14 ]
+        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_12_86_12_catch" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_84_14_86_12_end" ]
         %e2.3 = local;
-        symbol [ e2 %e2.3 88 21 23 ];
+        symbol [ e2 %e2.3 84 21 23 ];
         %tmp.42 = dup %tmp.41;
         lputv %e2.3 %tmp.42;
-        symbol [ e2 %e2.3 88 21 23 ];
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_88_25_90_12_start:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 89 16 ]
-        symbol [ System %tmp.43 89 16 22 ];
+        symbol [ e2 %e2.3 84 21 23 ];
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_84_25_86_12_start:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 85 16 ]
+        symbol [ System %tmp.43 85 16 22 ];
         %tmp.43 = getm $.Toybox.System;
-        symbol [ println %tmp.44 89 23 30 ];
+        symbol [ println %tmp.44 85 23 30 ];
         %tmp.44 = getv function %tmp.43 :println;
         %tmp.45 = "VreDo OWM: could not schedule refresh";
         invoke %tmp.43 %tmp.44(%tmp.45);
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_88_25_90_12_stop:
-        jsr @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_86_12_90_12_finally;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_84_25_86_12_stop:
+        jsr @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_12_86_12_finally;
         pop;
-        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_86_12_90_12_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_88_14_90_12_end:
-        try @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_86_12_90_12_catch @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_88_14_90_12_end @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_88_14_90_12_end @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_86_12_90_12_finally;
-        jsr @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_86_12_90_12_finally;
+        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_12_86_12_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_84_14_86_12_end:
+        try @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_12_86_12_catch @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_84_14_86_12_end @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_84_14_86_12_end @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_12_86_12_finally;
+        jsr @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_12_86_12_finally;
         throw %tmp.41;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_86_12_90_12_finally:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_12_86_12_finally:
         jsrret;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_86_12_90_12_end:
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_84_20_91_8_stop:
-        jsr @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_8_91_8_finally;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_12_86_12_end:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_80_20_87_8_stop:
+        jsr @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_78_8_87_8_finally;
         pop;
-        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_8_91_8_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_84_10_91_8_end:
-        try @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_8_91_8_catch @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_84_10_91_8_end @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_84_10_91_8_end @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_8_91_8_finally;
-        jsr @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_8_91_8_finally;
+        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_78_8_87_8_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_80_10_87_8_end:
+        try @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_78_8_87_8_catch @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_80_10_87_8_end @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_80_10_87_8_end @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_78_8_87_8_finally;
+        jsr @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_78_8_87_8_finally;
         throw %tmp.31;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_8_91_8_finally:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_78_8_87_8_finally:
         jsrret;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_82_8_91_8_end:
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_73_67_92_4_stop:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_78_8_87_8_end:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_69_67_88_4_stop:
     }
 }
-[ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 98; @symbol_classdef = [VreDoPropertyStore,98,6,24]; ]
+[ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 94; @symbol_classdef = [VreDoPropertyStore,94,6,24]; ]
 class VreDoPropertyStore {
-    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 98; ]
+    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 94; ]
     <init> {
     }
-    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 98; ]
+    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 94; ]
     static
     <init> {
     }
-    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 99; @symbol_functiondef = [setDigitalTime,99,20,34]; @symbol_param<0> = [show,99,35,39]; @symbol_param<0>_type<0> = [Lang,99,43,47]; @symbol_param<0>_type<1> = [Boolean,99,48,55]; ]
+    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 95; @symbol_functiondef = [setDigitalTime,95,20,34]; @symbol_param<0> = [show,95,35,39]; @symbol_param<0>_type<0> = [Lang,95,43,47]; @symbol_param<0>_type<1> = [Boolean,95,48,55]; ]
     static
     function setDigitalTime(show as Lang.Boolean) as Void {
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_99_65_101_4_start:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 100 8 ]
-        symbol [ Application %tmp.1 100 8 19 ];
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_95_65_97_4_start:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 96 8 ]
+        symbol [ Application %tmp.1 96 8 19 ];
         %tmp.1 = getm $.Toybox.Application;
-        symbol [ Properties %tmp.2 100 20 30 ];
+        symbol [ Properties %tmp.2 96 20 30 ];
         %tmp.2 = getv %tmp.1 :Properties;
-        symbol [ setValue %tmp.3 100 31 39 ];
+        symbol [ setValue %tmp.3 96 31 39 ];
         %tmp.3 = getv function %tmp.2 :setValue;
         %tmp.4 = "showDigitalTime";
         %tmp.5 = lgetv %show;
-        symbol [ show %tmp.5 100 59 63 ];
+        symbol [ show %tmp.5 96 59 63 ];
         invoke %tmp.2 %tmp.3(%tmp.4, %tmp.5);
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_99_65_101_4_stop:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_95_65_97_4_stop:
     }
-    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 104; @symbol_functiondef = [applyOwmData,104,20,32]; @symbol_param<0> = [data,104,33,37]; @symbol_return<0> = [Lang,104,42,46]; @symbol_return<1> = [Boolean,104,47,54]; ]
+    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 100; @symbol_functiondef = [applyOwmData,100,20,32]; @symbol_param<0> = [data,100,33,37]; @symbol_return<0> = [Lang,100,42,46]; @symbol_return<1> = [Boolean,100,47,54]; ]
     static
     function applyOwmData(data) as Lang.Boolean {
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_104_55_116_4_start:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 105 8 ]
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_105_8_105_80_if_stmt:
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_105_12_105_61_begin:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_100_55_112_4_start:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 101 8 ]
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_101_8_101_80_if_stmt:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_101_12_101_61_begin:
         %tmp.1 = lgetv %data;
-        symbol [ data %tmp.1 105 12 16 ];
+        symbol [ data %tmp.1 101 12 16 ];
         %tmp.2 = null;
         %tmp.3 = eq %tmp.1 %tmp.2;
-        bt %tmp.3 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_105_8_105_80_if_true;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_105_28_105_61_false:
+        bt %tmp.3 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_101_8_101_80_if_true;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_101_28_101_61_false:
         %tmp.4 = lgetv %data;
-        symbol [ data %tmp.4 105 30 34 ];
+        symbol [ data %tmp.4 101 30 34 ];
         %tmp.5 = as %tmp.4 { (!Null) };
-        symbol [ Lang %tmp.6 105 46 50 ];
+        symbol [ Lang %tmp.6 101 46 50 ];
         %tmp.6 = getm $.Toybox.Lang;
-        symbol [ Dictionary %tmp.7 105 51 61 ];
+        symbol [ Dictionary %tmp.7 101 51 61 ];
         %tmp.7 = getv %tmp.6 :Dictionary;
         %tmp.8 = isa %tmp.5 %tmp.7;
         %tmp.9 = not %tmp.8;
         push %tmp.9;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_105_28_105_61_end:
-        %tmp.10 = phi [%tmp.3 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_105_12_105_61_begin] [%tmp.9 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_105_28_105_61_false] [%tmp.10 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_105_28_105_61_end];
-        bf %tmp.10 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_105_8_105_80_if_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_105_8_105_80_if_true:
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_105_64_105_80_start:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 105 66 ]
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_101_28_101_61_end:
+        %tmp.10 = phi [%tmp.3 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_101_12_101_61_begin] [%tmp.9 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_101_28_101_61_false] [%tmp.10 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_101_28_101_61_end];
+        bf %tmp.10 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_101_8_101_80_if_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_101_8_101_80_if_true:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_101_64_101_80_start:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 101 66 ]
         %tmp.11 = false;
         ret %tmp.11;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_105_64_105_80_stop:
-        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_105_8_105_80_if_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_105_8_105_80_if_end:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 106 8 ]
-        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_104_55_116_4_start" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_104_55_116_4_stop" ]
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_101_64_101_80_stop:
+        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_101_8_101_80_if_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_101_8_101_80_if_end:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 102 8 ]
+        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_100_55_112_4_start" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_100_55_112_4_stop" ]
         %keys.1 = local;
-        symbol [ keys %keys.1 106 12 16 ];
+        symbol [ keys %keys.1 102 12 16 ];
         %tmp.12 = newa 5;
         %tmp.13 = "owmTemp";
         %tmp.14 = dup %tmp.12;
@@ -516,414 +508,414 @@ _Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc
         %tmp.26 = dup %tmp.24;
         %tmp.27 = aputv %tmp.26 4 %tmp.25;
         lputv %keys.1 %tmp.27;
-        symbol [ keys %keys.1 106 12 16 ];
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 107 8 ]
-        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_104_55_116_4_start" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_104_55_116_4_stop" ]
+        symbol [ keys %keys.1 102 12 16 ];
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 103 8 ]
+        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_100_55_112_4_start" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_100_55_112_4_stop" ]
         %changed.2 = local;
-        symbol [ changed %changed.2 107 12 19 ];
+        symbol [ changed %changed.2 103 12 19 ];
         %tmp.28 = false;
         lputv %changed.2 %tmp.28;
-        symbol [ changed %changed.2 107 12 19 ];
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 108 8 ]
-        for @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_108_8_114_8_for_test @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_108_8_114_8_for_incr @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_108_8_114_8_for_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_108_8_114_8_for_init:
-        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_108_8_114_8_for_begin" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_108_8_114_8_for_end" ]
+        symbol [ changed %changed.2 103 12 19 ];
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 104 8 ]
+        for @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_104_8_110_8_for_test @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_104_8_110_8_for_incr @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_104_8_110_8_for_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_104_8_110_8_for_init:
+        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_104_8_110_8_for_begin" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_104_8_110_8_for_end" ]
         %i.3 = local;
-        symbol [ i %i.3 108 17 18 ];
+        symbol [ i %i.3 104 17 18 ];
         %tmp.29 = 0;
         lputv %i.3 %tmp.29;
-        symbol [ i %i.3 108 17 18 ];
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_108_8_114_8_for_test:
+        symbol [ i %i.3 104 17 18 ];
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_104_8_110_8_for_test:
         %tmp.30 = lgetv %i.3;
-        symbol [ i %tmp.30 108 24 25 ];
+        symbol [ i %tmp.30 104 24 25 ];
         %tmp.31 = lgetv %keys.1;
-        symbol [ keys %tmp.31 108 28 32 ];
-        symbol [ size %tmp.32 108 33 37 ];
+        symbol [ keys %tmp.31 104 28 32 ];
+        symbol [ size %tmp.32 104 33 37 ];
         %tmp.32 = getv function %tmp.31 :size;
         %tmp.33 = invoke %tmp.31 %tmp.32();
         %tmp.34 = lt %tmp.30 %tmp.33;
-        bf %tmp.34 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_108_8_114_8_for_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_108_8_114_8_for_begin:
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_108_49_114_8_start:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 109 12 ]
-        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_108_49_114_8_start" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_108_49_114_8_stop" ]
+        bf %tmp.34 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_104_8_110_8_for_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_104_8_110_8_for_begin:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_104_49_110_8_start:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 105 12 ]
+        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_104_49_110_8_start" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_104_49_110_8_stop" ]
         %value.4 = local;
-        symbol [ value %value.4 109 16 21 ];
+        symbol [ value %value.4 105 16 21 ];
         %tmp.35 = lgetv %data;
-        symbol [ data %tmp.35 109 24 28 ];
+        symbol [ data %tmp.35 105 24 28 ];
         %tmp.36 = lgetv %keys.1;
-        symbol [ keys %tmp.36 109 29 33 ];
+        symbol [ keys %tmp.36 105 29 33 ];
         %tmp.37 = lgetv %i.3;
-        symbol [ i %tmp.37 109 34 35 ];
+        symbol [ i %tmp.37 105 34 35 ];
         %tmp.38 = agetv %tmp.36 %tmp.37;
         %tmp.39 = agetv %tmp.35 %tmp.38;
         lputv %value.4 %tmp.39;
-        symbol [ value %value.4 109 16 21 ];
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 110 12 ]
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_110_12_113_12_if_stmt:
+        symbol [ value %value.4 105 16 21 ];
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 106 12 ]
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_106_12_109_12_if_stmt:
         %tmp.40 = lgetv %value.4;
-        symbol [ value %tmp.40 110 16 21 ];
+        symbol [ value %tmp.40 106 16 21 ];
         %tmp.41 = null;
         %tmp.42 = ne %tmp.40 %tmp.41;
-        bf %tmp.42 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_110_12_113_12_if_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_110_12_113_12_if_true:
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_110_31_113_12_start:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 111 16 ]
-        symbol [ Application %tmp.43 111 16 27 ];
+        bf %tmp.42 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_106_12_109_12_if_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_106_12_109_12_if_true:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_106_31_109_12_start:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 107 16 ]
+        symbol [ Application %tmp.43 107 16 27 ];
         %tmp.43 = getm $.Toybox.Application;
-        symbol [ Properties %tmp.44 111 28 38 ];
+        symbol [ Properties %tmp.44 107 28 38 ];
         %tmp.44 = getv %tmp.43 :Properties;
-        symbol [ setValue %tmp.45 111 39 47 ];
+        symbol [ setValue %tmp.45 107 39 47 ];
         %tmp.45 = getv function %tmp.44 :setValue;
         %tmp.46 = lgetv %keys.1;
-        symbol [ keys %tmp.46 111 48 52 ];
+        symbol [ keys %tmp.46 107 48 52 ];
         %tmp.47 = lgetv %i.3;
-        symbol [ i %tmp.47 111 53 54 ];
+        symbol [ i %tmp.47 107 53 54 ];
         %tmp.48 = agetv %tmp.46 %tmp.47;
         %tmp.49 = lgetv %value.4;
-        symbol [ value %tmp.49 111 57 62 ];
+        symbol [ value %tmp.49 107 57 62 ];
         %tmp.50 = as %tmp.49 { (!Null) };
-        symbol [ toString %tmp.51 111 63 71 ];
+        symbol [ toString %tmp.51 107 63 71 ];
         %tmp.51 = getv function %tmp.50 :toString;
         %tmp.52 = invoke %tmp.50 %tmp.51();
         invoke %tmp.44 %tmp.45(%tmp.48, %tmp.52);
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 112 16 ]
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 108 16 ]
         %tmp.53 = true;
         lputv %changed.2 %tmp.53;
-        symbol [ changed %changed.2 112 16 23 ];
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_110_31_113_12_stop:
-        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_110_12_113_12_if_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_110_12_113_12_if_end:
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_108_49_114_8_stop:
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_108_8_114_8_for_incr:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 108 ]
+        symbol [ changed %changed.2 108 16 23 ];
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_106_31_109_12_stop:
+        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_106_12_109_12_if_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_106_12_109_12_if_end:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_104_49_110_8_stop:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_104_8_110_8_for_incr:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 104 ]
         %tmp.54 = lgetv %i.3;
-        symbol [ i %tmp.54 108 41 42 ];
+        symbol [ i %tmp.54 104 41 42 ];
         %tmp.55 = 1;
         %tmp.56 = add %tmp.54 %tmp.55;
         lputv %i.3 %tmp.56;
-        symbol [ i %i.3 108 41 42 ];
-        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_108_8_114_8_for_test;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_108_8_114_8_for_end:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 115 8 ]
+        symbol [ i %i.3 104 41 42 ];
+        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_104_8_110_8_for_test;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_104_8_110_8_for_end:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 111 8 ]
         %tmp.57 = lgetv %changed.2;
-        symbol [ changed %tmp.57 115 15 22 ];
+        symbol [ changed %tmp.57 111 15 22 ];
         ret %tmp.57;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_104_55_116_4_stop:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_100_55_112_4_stop:
     }
 }
-[ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 119; @symbol_classdef = [VreDoWatchFaceDelegate,119,6,28]; @symbol_extends<0> = [WatchUi,119,37,44]; @symbol_extends<1> = [WatchFaceDelegate,119,45,62]; ]
+[ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 115; @symbol_classdef = [VreDoWatchFaceDelegate,115,6,28]; @symbol_extends<0> = [WatchUi,115,37,44]; @symbol_extends<1> = [WatchFaceDelegate,115,45,62]; ]
 class VreDoWatchFaceDelegate extends WatchUi.WatchFaceDelegate {
-    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 119; ]
+    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 115; ]
     <init> {
     }
-    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 119; ]
+    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 115; ]
     static
     <init> {
     }
-    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 120; @position = 8; @symbol_vardef = [mView,120,8,13]; ]
+    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 116; @position = 8; @symbol_vardef = [mView,116,8,13]; ]
     var mView;
-    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 122; @symbol_functiondef = [initialize,122,13,23]; @symbol_param<0> = [view,122,24,28]; ]
+    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 118; @symbol_functiondef = [initialize,118,13,23]; @symbol_param<0> = [view,118,24,28]; ]
     function initialize(view) as Void {
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_122_30_125_4_start:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 123 8 ]
-        symbol [ WatchFaceDelegate %tmp.2 123 8 25 ];
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_118_30_121_4_start:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 119 8 ]
+        symbol [ WatchFaceDelegate %tmp.2 119 8 25 ];
         %tmp.2 = getv ? :WatchFaceDelegate;
-        symbol [ initialize %tmp.3 123 26 36 ];
+        symbol [ initialize %tmp.3 119 26 36 ];
         %tmp.3 = getv function %tmp.2 :initialize;
         invoke %tmp.2 %tmp.3();
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 124 8 ]
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 120 8 ]
         %tmp.4 = lgetv %view;
-        symbol [ view %tmp.4 124 16 20 ];
-        symbol [ mView ? 124 8 13 ];
+        symbol [ view %tmp.4 120 16 20 ];
+        symbol [ mView ? 120 8 13 ];
         putv self :mView %tmp.4;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_122_30_125_4_stop:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_118_30_121_4_stop:
     }
-    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 127; @symbol_functiondef = [onWatchFaceConfigEdited,127,13,36]; @symbol_param<0> = [options,127,37,44]; ]
+    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 123; @symbol_functiondef = [onWatchFaceConfigEdited,123,13,36]; @symbol_param<0> = [options,123,37,44]; ]
     function onWatchFaceConfigEdited(options) {
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_127_46_138_4_start:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 128 8 ]
-        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_127_46_138_4_start" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_127_46_138_4_stop" ]
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_123_46_134_4_start:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 124 8 ]
+        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_123_46_134_4_start" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_123_46_134_4_stop" ]
         %configId.1 = local;
-        symbol [ configId %configId.1 128 12 20 ];
+        symbol [ configId %configId.1 124 12 20 ];
         %tmp.1 = lgetv %options;
-        symbol [ options %tmp.1 128 23 30 ];
+        symbol [ options %tmp.1 124 23 30 ];
         %tmp.3 = const :configId;
-        symbol [ configId %tmp.3 128 32 40 const ];
+        symbol [ configId %tmp.3 124 32 40 const ];
         %tmp.4 = agetv %tmp.1 %tmp.3;
         lputv %configId.1 %tmp.4;
-        symbol [ configId %configId.1 128 12 20 ];
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 129 8 ]
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_129_8_129_40_if_stmt:
+        symbol [ configId %configId.1 124 12 20 ];
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 125 8 ]
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_125_8_125_40_if_stmt:
         %tmp.5 = lgetv %configId.1;
-        symbol [ configId %tmp.5 129 12 20 ];
+        symbol [ configId %tmp.5 125 12 20 ];
         %tmp.6 = null;
         %tmp.7 = eq %tmp.5 %tmp.6;
-        bf %tmp.7 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_129_8_129_40_if_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_129_8_129_40_if_true:
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_129_30_129_40_start:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 129 32 ]
+        bf %tmp.7 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_125_8_125_40_if_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_125_8_125_40_if_true:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_125_30_125_40_start:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 125 32 ]
         ret ?;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_129_30_129_40_stop:
-        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_129_8_129_40_if_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_129_8_129_40_if_end:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 130 8 ]
-        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_127_46_138_4_start" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_127_46_138_4_stop" ]
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_125_30_125_40_stop:
+        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_125_8_125_40_if_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_125_8_125_40_if_end:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 126 8 ]
+        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_123_46_134_4_start" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_123_46_134_4_stop" ]
         %settings.2 = local;
-        symbol [ settings %settings.2 130 12 20 ];
-        symbol [ WatchFaceConfig %tmp.8 130 23 38 ];
+        symbol [ settings %settings.2 126 12 20 ];
+        symbol [ WatchFaceConfig %tmp.8 126 23 38 ];
         %tmp.8 = getm $.Toybox.Application.WatchFaceConfig;
-        symbol [ getSettings %tmp.9 130 39 50 ];
+        symbol [ getSettings %tmp.9 126 39 50 ];
         %tmp.9 = getv function %tmp.8 :getSettings;
         %tmp.10 = lgetv %configId.1;
-        symbol [ configId %tmp.10 130 51 59 ];
+        symbol [ configId %tmp.10 126 51 59 ];
         %tmp.11 = invoke %tmp.8 %tmp.9(%tmp.10);
         lputv %settings.2 %tmp.11;
-        symbol [ settings %settings.2 130 12 20 ];
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 131 8 ]
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_131_8_131_40_if_stmt:
+        symbol [ settings %settings.2 126 12 20 ];
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 127 8 ]
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_127_8_127_40_if_stmt:
         %tmp.12 = lgetv %settings.2;
-        symbol [ settings %tmp.12 131 12 20 ];
+        symbol [ settings %tmp.12 127 12 20 ];
         %tmp.13 = null;
         %tmp.14 = eq %tmp.12 %tmp.13;
-        bf %tmp.14 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_131_8_131_40_if_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_131_8_131_40_if_true:
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_131_30_131_40_start:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 131 32 ]
+        bf %tmp.14 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_127_8_127_40_if_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_127_8_127_40_if_true:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_127_30_127_40_start:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 127 32 ]
         ret ?;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_131_30_131_40_stop:
-        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_131_8_131_40_if_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_131_8_131_40_if_end:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 132 8 ]
-        symbol [ mView %tmp.16 132 8 13 ];
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_127_30_127_40_stop:
+        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_127_8_127_40_if_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_127_8_127_40_if_end:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 128 8 ]
+        symbol [ mView %tmp.16 128 8 13 ];
         %tmp.16 = getv ? :mView;
-        symbol [ updateComplicationSettings %tmp.17 132 14 40 ];
+        symbol [ updateComplicationSettings %tmp.17 128 14 40 ];
         %tmp.17 = getv function %tmp.16 :updateComplicationSettings;
         %tmp.18 = lgetv %settings.2;
-        symbol [ settings %tmp.18 132 41 49 ];
+        symbol [ settings %tmp.18 128 41 49 ];
         invoke %tmp.16 %tmp.17(%tmp.18);
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 133 8 ]
-        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_127_46_138_4_start" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_127_46_138_4_stop" ]
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 129 8 ]
+        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_123_46_134_4_start" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_123_46_134_4_stop" ]
         %styleId.3 = local;
-        symbol [ styleId %styleId.3 133 12 19 ];
+        symbol [ styleId %styleId.3 129 12 19 ];
         %tmp.19 = lgetv %settings.2;
-        symbol [ settings %tmp.19 133 22 30 ];
-        symbol [ styleId %tmp.20 133 31 38 ];
+        symbol [ settings %tmp.19 129 22 30 ];
+        symbol [ styleId %tmp.20 129 31 38 ];
         %tmp.20 = getv %tmp.19 :styleId;
         lputv %styleId.3 %tmp.20;
-        symbol [ styleId %styleId.3 133 12 19 ];
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 134 8 ]
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_134_8_136_8_if_stmt:
+        symbol [ styleId %styleId.3 129 12 19 ];
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 130 8 ]
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_130_8_132_8_if_stmt:
         %tmp.21 = lgetv %styleId.3;
-        symbol [ styleId %tmp.21 134 12 19 ];
+        symbol [ styleId %tmp.21 130 12 19 ];
         %tmp.22 = null;
         %tmp.23 = ne %tmp.21 %tmp.22;
-        bf %tmp.23 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_134_8_136_8_if_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_134_8_136_8_if_true:
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_134_29_136_8_start:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 135 12 ]
-        symbol [ Application %tmp.24 135 12 23 ];
+        bf %tmp.23 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_130_8_132_8_if_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_130_8_132_8_if_true:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_130_29_132_8_start:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 131 12 ]
+        symbol [ Application %tmp.24 131 12 23 ];
         %tmp.24 = getm $.Toybox.Application;
-        symbol [ Properties %tmp.25 135 24 34 ];
+        symbol [ Properties %tmp.25 131 24 34 ];
         %tmp.25 = getv %tmp.24 :Properties;
-        symbol [ setValue %tmp.26 135 35 43 ];
+        symbol [ setValue %tmp.26 131 35 43 ];
         %tmp.26 = getv function %tmp.25 :setValue;
         %tmp.27 = "showDigitalTime";
         %tmp.28 = lgetv %styleId.3;
-        symbol [ styleId %tmp.28 135 63 70 ];
+        symbol [ styleId %tmp.28 131 63 70 ];
         %tmp.29 = as %tmp.28 { (!Null) };
         %tmp.30 = 2;
         %tmp.31 = eq %tmp.29 %tmp.30;
         invoke %tmp.25 %tmp.26(%tmp.27, %tmp.31);
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_134_29_136_8_stop:
-        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_134_8_136_8_if_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_134_8_136_8_if_end:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 137 8 ]
-        symbol [ WatchUi %tmp.32 137 8 15 ];
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_130_29_132_8_stop:
+        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_130_8_132_8_if_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_130_8_132_8_if_end:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 133 8 ]
+        symbol [ WatchUi %tmp.32 133 8 15 ];
         %tmp.32 = getm $.Toybox.WatchUi;
-        symbol [ requestUpdate %tmp.33 137 16 29 ];
+        symbol [ requestUpdate %tmp.33 133 16 29 ];
         %tmp.33 = getv function %tmp.32 :requestUpdate;
         invoke %tmp.32 %tmp.33();
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_127_46_138_4_stop:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_123_46_134_4_stop:
     }
-    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 140; @symbol_functiondef = [getComplicationDrawable,140,13,36]; @symbol_param<0> = [complication,140,37,49]; ]
+    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 136; @symbol_functiondef = [getComplicationDrawable,136,13,36]; @symbol_param<0> = [complication,136,37,49]; ]
     function getComplicationDrawable(complication) {
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_140_51_142_4_start:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 141 8 ]
-        symbol [ mView %tmp.2 141 15 20 ];
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_136_51_138_4_start:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 137 8 ]
+        symbol [ mView %tmp.2 137 15 20 ];
         %tmp.2 = getv ? :mView;
-        symbol [ getComplicationDrawable %tmp.3 141 21 44 ];
+        symbol [ getComplicationDrawable %tmp.3 137 21 44 ];
         %tmp.3 = getv function %tmp.2 :getComplicationDrawable;
         %tmp.4 = lgetv %complication;
-        symbol [ complication %tmp.4 141 45 57 ];
-        symbol [ uniqueIdentifier %tmp.5 141 58 74 ];
+        symbol [ complication %tmp.4 137 45 57 ];
+        symbol [ uniqueIdentifier %tmp.5 137 58 74 ];
         %tmp.5 = getv %tmp.4 :uniqueIdentifier;
         %tmp.6 = invoke %tmp.2 %tmp.3(%tmp.5);
         ret %tmp.6;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_140_51_142_4_stop:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_136_51_138_4_stop:
     }
-    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 144; @symbol_functiondef = [onTap,144,13,18]; @symbol_param<0> = [clickEvent,144,19,29]; ]
+    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 140; @symbol_functiondef = [onTap,140,13,18]; @symbol_param<0> = [clickEvent,140,19,29]; ]
     function onTap(clickEvent) {
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_144_31_158_4_start:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 145 8 ]
-        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_144_31_158_4_start" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_144_31_158_4_stop" ]
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_140_31_154_4_start:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 141 8 ]
+        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_140_31_154_4_start" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_140_31_154_4_stop" ]
         %coords.1 = local;
-        symbol [ coords %coords.1 145 12 18 ];
+        symbol [ coords %coords.1 141 12 18 ];
         %tmp.1 = lgetv %clickEvent;
-        symbol [ clickEvent %tmp.1 145 21 31 ];
-        symbol [ getCoordinates %tmp.2 145 32 46 ];
+        symbol [ clickEvent %tmp.1 141 21 31 ];
+        symbol [ getCoordinates %tmp.2 141 32 46 ];
         %tmp.2 = getv function %tmp.1 :getCoordinates;
         %tmp.3 = invoke %tmp.1 %tmp.2();
         lputv %coords.1 %tmp.3;
-        symbol [ coords %coords.1 145 12 18 ];
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 146 8 ]
-        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_144_31_158_4_start" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_144_31_158_4_stop" ]
+        symbol [ coords %coords.1 141 12 18 ];
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 142 8 ]
+        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_140_31_154_4_start" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_140_31_154_4_stop" ]
         %selected.2 = local;
-        symbol [ selected %selected.2 146 12 20 ];
-        symbol [ mView %tmp.5 146 23 28 ];
+        symbol [ selected %selected.2 142 12 20 ];
+        symbol [ mView %tmp.5 142 23 28 ];
         %tmp.5 = getv ? :mView;
-        symbol [ getTappedComplication %tmp.6 146 29 50 ];
+        symbol [ getTappedComplication %tmp.6 142 29 50 ];
         %tmp.6 = getv function %tmp.5 :getTappedComplication;
         %tmp.7 = lgetv %coords.1;
-        symbol [ coords %tmp.7 146 51 57 ];
+        symbol [ coords %tmp.7 142 51 57 ];
         %tmp.8 = 0;
         %tmp.9 = agetv %tmp.7 %tmp.8;
         %tmp.10 = lgetv %coords.1;
-        symbol [ coords %tmp.10 146 62 68 ];
+        symbol [ coords %tmp.10 142 62 68 ];
         %tmp.11 = 1;
         %tmp.12 = agetv %tmp.10 %tmp.11;
         %tmp.13 = invoke %tmp.5 %tmp.6(%tmp.9, %tmp.12);
         lputv %selected.2 %tmp.13;
-        symbol [ selected %selected.2 146 12 20 ];
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 147 8 ]
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_147_8_156_8_if_stmt:
+        symbol [ selected %selected.2 142 12 20 ];
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 143 8 ]
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_143_8_152_8_if_stmt:
         %tmp.14 = lgetv %selected.2;
-        symbol [ selected %tmp.14 147 12 20 ];
+        symbol [ selected %tmp.14 143 12 20 ];
         %tmp.15 = null;
         %tmp.16 = ne %tmp.14 %tmp.15;
-        bf %tmp.16 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_147_8_156_8_if_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_147_8_156_8_if_true:
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_147_30_156_8_start:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 151 12 ]
-        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_147_30_156_8_start" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_147_30_156_8_stop" ]
+        bf %tmp.16 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_143_8_152_8_if_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_143_8_152_8_if_true:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_143_30_152_8_start:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 147 12 ]
+        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_143_30_152_8_start" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_143_30_152_8_stop" ]
         %prefix.3 = local;
-        symbol [ prefix %prefix.3 151 16 22 ];
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_151_25_151_58_begin:
+        symbol [ prefix %prefix.3 147 16 22 ];
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_147_25_147_58_begin:
         %tmp.17 = lgetv %selected.2;
-        symbol [ selected %tmp.17 151 25 33 ];
+        symbol [ selected %tmp.17 147 25 33 ];
         %tmp.18 = as %tmp.17 { (!Null) };
         %tmp.19 = 6;
         %tmp.20 = lte %tmp.18 %tmp.19;
-        bf %tmp.20 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_151_25_151_58_else_false;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_151_25_151_58_true:
+        bf %tmp.20 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_147_25_147_58_else_false;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_147_25_147_58_true:
         %tmp.21 = "complication";
         push %tmp.21;
-        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_151_25_151_58_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_151_25_151_58_else_false:
+        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_147_25_147_58_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_147_25_147_58_else_false:
         %tmp.22 = "top";
         push %tmp.22;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_151_25_151_58_end:
-        %tmp.23 = phi [%tmp.20 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_151_25_151_58_begin] [%tmp.21 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_151_25_151_58_true] [%tmp.22 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_151_25_151_58_else_false] [%tmp.23 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_151_25_151_58_end];
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_147_25_147_58_end:
+        %tmp.23 = phi [%tmp.20 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_147_25_147_58_begin] [%tmp.21 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_147_25_147_58_true] [%tmp.22 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_147_25_147_58_else_false] [%tmp.23 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_147_25_147_58_end];
         lputv %prefix.3 %tmp.23;
-        symbol [ prefix %prefix.3 151 16 22 ];
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 152 12 ]
-        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_147_30_156_8_start" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_147_30_156_8_stop" ]
+        symbol [ prefix %prefix.3 147 16 22 ];
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 148 12 ]
+        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_143_30_152_8_start" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_143_30_152_8_stop" ]
         %n.4 = local;
-        symbol [ n %n.4 152 16 17 ];
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_152_20_152_58_begin:
+        symbol [ n %n.4 148 16 17 ];
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_148_20_148_58_begin:
         %tmp.24 = lgetv %selected.2;
-        symbol [ selected %tmp.24 152 20 28 ];
+        symbol [ selected %tmp.24 148 20 28 ];
         %tmp.25 = as %tmp.24 { (!Null) };
         %tmp.26 = 6;
         %tmp.27 = lte %tmp.25 %tmp.26;
-        bf %tmp.27 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_152_20_152_58_else_false;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_152_20_152_58_true:
+        bf %tmp.27 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_148_20_148_58_else_false;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_148_20_148_58_true:
         %tmp.28 = lgetv %selected.2;
-        symbol [ selected %tmp.28 152 36 44 ];
+        symbol [ selected %tmp.28 148 36 44 ];
         %tmp.29 = as %tmp.28 { (!Null) };
         push %tmp.29;
-        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_152_20_152_58_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_152_20_152_58_else_false:
+        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_148_20_148_58_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_148_20_148_58_else_false:
         %tmp.30 = lgetv %selected.2;
-        symbol [ selected %tmp.30 152 47 55 ];
+        symbol [ selected %tmp.30 148 47 55 ];
         %tmp.31 = as %tmp.30 { (!Null) };
         %tmp.32 = 6;
         %tmp.33 = sub %tmp.31 %tmp.32;
         push %tmp.33;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_152_20_152_58_end:
-        %tmp.34 = phi [%tmp.27 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_152_20_152_58_begin] [%tmp.29 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_152_20_152_58_true] [%tmp.33 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_152_20_152_58_else_false] [%tmp.34 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_152_20_152_58_end];
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_148_20_148_58_end:
+        %tmp.34 = phi [%tmp.27 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_148_20_148_58_begin] [%tmp.29 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_148_20_148_58_true] [%tmp.33 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_148_20_148_58_else_false] [%tmp.34 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_148_20_148_58_end];
         lputv %n.4 %tmp.34;
-        symbol [ n %n.4 152 16 17 ];
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 153 12 ]
-        symbol [ WatchUi %tmp.35 153 12 19 ];
+        symbol [ n %n.4 148 16 17 ];
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 149 12 ]
+        symbol [ WatchUi %tmp.35 149 12 19 ];
         %tmp.35 = getm $.Toybox.WatchUi;
-        symbol [ pushView %tmp.36 153 20 28 ];
+        symbol [ pushView %tmp.36 149 20 28 ];
         %tmp.36 = getv function %tmp.35 :pushView;
-        symbol [ VreDoComplicationMenu %tmp.40 153 33 54 ];
+        symbol [ VreDoComplicationMenu %tmp.40 149 33 54 ];
         %tmp.40 = getv ? :VreDoComplicationMenu;
         %tmp.41 = lgetv %selected.2;
-        symbol [ selected %tmp.41 153 55 63 ];
+        symbol [ selected %tmp.41 149 55 63 ];
         %tmp.42 = as %tmp.41 { (!Null) };
         %tmp.43 = 1;
         %tmp.44 = sub %tmp.42 %tmp.43;
         %tmp.45 = lgetv %prefix.3;
-        symbol [ prefix %tmp.45 153 69 75 ];
+        symbol [ prefix %tmp.45 149 69 75 ];
         %tmp.46 = lgetv %n.4;
-        symbol [ n %tmp.46 153 77 78 ];
+        symbol [ n %tmp.46 149 77 78 ];
         %tmp.37 = newc %tmp.40 (%tmp.44, %tmp.45, %tmp.46);
-        symbol [ VreDoComplicationDelegate %tmp.50 154 20 45 ];
+        symbol [ VreDoComplicationDelegate %tmp.50 150 20 45 ];
         %tmp.50 = getv ? :VreDoComplicationDelegate;
         %tmp.51 = lgetv %prefix.3;
-        symbol [ prefix %tmp.51 154 46 52 ];
+        symbol [ prefix %tmp.51 150 46 52 ];
         %tmp.52 = lgetv %n.4;
-        symbol [ n %tmp.52 154 54 55 ];
+        symbol [ n %tmp.52 150 54 55 ];
         %tmp.47 = newc %tmp.50 (%tmp.51, %tmp.52);
-        symbol [ WatchUi %tmp.53 154 58 65 ];
+        symbol [ WatchUi %tmp.53 150 58 65 ];
         %tmp.53 = getm $.Toybox.WatchUi;
-        symbol [ SLIDE_RIGHT %tmp.54 154 66 77 ];
+        symbol [ SLIDE_RIGHT %tmp.54 150 66 77 ];
         %tmp.54 = getv %tmp.53 :SLIDE_RIGHT;
         invoke %tmp.35 %tmp.36(%tmp.37, %tmp.47, %tmp.54);
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 155 12 ]
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 151 12 ]
         %tmp.55 = true;
         ret %tmp.55;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_147_30_156_8_stop:
-        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_147_8_156_8_if_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_147_8_156_8_if_end:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 157 8 ]
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_143_30_152_8_stop:
+        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_143_8_152_8_if_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_143_8_152_8_if_end:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 153 8 ]
         %tmp.56 = false;
         ret %tmp.56;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_144_31_158_4_stop:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_140_31_154_4_stop:
     }
 }
-[ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 161; @symbol_classdef = [VreDoComplicationMenu,161,6,27]; @symbol_extends<0> = [WatchUi,161,36,43]; @symbol_extends<1> = [Menu,161,44,48]; ]
+[ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 157; @symbol_classdef = [VreDoComplicationMenu,157,6,27]; @symbol_extends<0> = [WatchUi,157,36,43]; @symbol_extends<1> = [Menu,157,44,48]; ]
 class VreDoComplicationMenu extends WatchUi.Menu {
-    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 161; ]
+    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 157; ]
     <init> {
     }
-    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 161; ]
+    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 157; ]
     static
     <init> {
     }
-    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 162; @position = 8; @symbol_vardef = [mSlot,162,8,13]; ]
+    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 158; @position = 8; @symbol_vardef = [mSlot,158,8,13]; ]
     var mSlot = 0;
-    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 164; @symbol_functiondef = [initialize,164,13,23]; @symbol_param<0> = [slot,164,24,28]; @symbol_param<1> = [prefix,164,30,36]; @symbol_param<2> = [n,164,38,39]; ]
+    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 160; @symbol_functiondef = [initialize,160,13,23]; @symbol_param<0> = [slot,160,24,28]; @symbol_param<1> = [prefix,160,30,36]; @symbol_param<2> = [n,160,38,39]; ]
     function initialize(slot, prefix, n) as Void {
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_164_41_175_4_start:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 165 8 ]
-        symbol [ Menu %tmp.2 165 8 12 ];
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_160_41_171_4_start:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 161 8 ]
+        symbol [ Menu %tmp.2 161 8 12 ];
         %tmp.2 = getv ? :Menu;
-        symbol [ initialize %tmp.3 165 13 23 ];
+        symbol [ initialize %tmp.3 161 13 23 ];
         %tmp.3 = getv function %tmp.2 :initialize;
         invoke %tmp.2 %tmp.3();
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 166 8 ]
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 162 8 ]
         %tmp.4 = lgetv %slot;
-        symbol [ slot %tmp.4 166 16 20 ];
-        symbol [ mSlot ? 166 8 13 ];
+        symbol [ slot %tmp.4 162 16 20 ];
+        symbol [ mSlot ? 162 8 13 ];
         putv self :mSlot %tmp.4;
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 167 8 ]
-        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_164_41_175_4_start" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_164_41_175_4_stop" ]
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 163 8 ]
+        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_160_41_171_4_start" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_160_41_171_4_stop" ]
         %names.1 = local;
-        symbol [ names %names.1 167 12 17 ];
+        symbol [ names %names.1 163 12 17 ];
         %tmp.5 = newa 10;
         %tmp.6 = "meteo stânga sus";
         %tmp.7 = dup %tmp.5;
@@ -956,243 +948,243 @@ _Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc
         %tmp.34 = dup %tmp.32;
         %tmp.35 = aputv %tmp.34 9 %tmp.33;
         lputv %names.1 %tmp.35;
-        symbol [ names %names.1 167 12 17 ];
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 170 8 ]
+        symbol [ names %names.1 163 12 17 ];
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 166 8 ]
         %tmp.36 = self;
-        symbol [ setTitle %tmp.37 170 8 16 ];
+        symbol [ setTitle %tmp.37 166 8 16 ];
         %tmp.37 = getv function %tmp.36 :setTitle;
         %tmp.38 = "Alege: ";
         %tmp.39 = lgetv %names.1;
-        symbol [ names %tmp.39 170 29 34 ];
+        symbol [ names %tmp.39 166 29 34 ];
         %tmp.40 = lgetv %slot;
-        symbol [ slot %tmp.40 170 35 39 ];
+        symbol [ slot %tmp.40 166 35 39 ];
         %tmp.41 = agetv %tmp.39 %tmp.40;
         %tmp.42 = add %tmp.38 %tmp.41;
         invoke %tmp.36 %tmp.37(%tmp.42);
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 171 8 ]
-        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_164_41_175_4_start" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_164_41_175_4_stop" ]
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 167 8 ]
+        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_160_41_171_4_start" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_160_41_171_4_stop" ]
         %options.2 = local;
-        symbol [ options %options.2 171 12 19 ];
-        symbol [ VreDoSettingsData %tmp.44 171 22 39 ];
+        symbol [ options %options.2 167 12 19 ];
+        symbol [ VreDoSettingsData %tmp.44 167 22 39 ];
         %tmp.44 = getv ? :VreDoSettingsData;
-        symbol [ options %tmp.45 171 40 47 ];
+        symbol [ options %tmp.45 167 40 47 ];
         %tmp.45 = getv function %tmp.44 :options;
         %tmp.46 = invoke %tmp.44 %tmp.45();
         lputv %options.2 %tmp.46;
-        symbol [ options %options.2 171 12 19 ];
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 172 8 ]
-        for @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_172_8_174_8_for_test @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_172_8_174_8_for_incr @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_172_8_174_8_for_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_172_8_174_8_for_init:
-        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_172_8_174_8_for_begin" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_172_8_174_8_for_end" ]
+        symbol [ options %options.2 167 12 19 ];
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 168 8 ]
+        for @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_168_8_170_8_for_test @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_168_8_170_8_for_incr @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_168_8_170_8_for_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_168_8_170_8_for_init:
+        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_168_8_170_8_for_begin" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_168_8_170_8_for_end" ]
         %i.3 = local;
-        symbol [ i %i.3 172 17 18 ];
+        symbol [ i %i.3 168 17 18 ];
         %tmp.47 = 0;
         lputv %i.3 %tmp.47;
-        symbol [ i %i.3 172 17 18 ];
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_172_8_174_8_for_test:
+        symbol [ i %i.3 168 17 18 ];
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_168_8_170_8_for_test:
         %tmp.48 = lgetv %i.3;
-        symbol [ i %tmp.48 172 24 25 ];
+        symbol [ i %tmp.48 168 24 25 ];
         %tmp.49 = lgetv %options.2;
-        symbol [ options %tmp.49 172 28 35 ];
-        symbol [ size %tmp.50 172 36 40 ];
+        symbol [ options %tmp.49 168 28 35 ];
+        symbol [ size %tmp.50 168 36 40 ];
         %tmp.50 = getv function %tmp.49 :size;
         %tmp.51 = invoke %tmp.49 %tmp.50();
         %tmp.52 = lt %tmp.48 %tmp.51;
-        bf %tmp.52 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_172_8_174_8_for_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_172_8_174_8_for_begin:
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_172_52_174_8_start:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 173 12 ]
+        bf %tmp.52 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_168_8_170_8_for_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_168_8_170_8_for_begin:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_168_52_170_8_start:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 169 12 ]
         %tmp.53 = self;
-        symbol [ addItem %tmp.54 173 12 19 ];
+        symbol [ addItem %tmp.54 169 12 19 ];
         %tmp.54 = getv function %tmp.53 :addItem;
         %tmp.55 = lgetv %options.2;
-        symbol [ options %tmp.55 173 20 27 ];
+        symbol [ options %tmp.55 169 20 27 ];
         %tmp.56 = lgetv %i.3;
-        symbol [ i %tmp.56 173 28 29 ];
+        symbol [ i %tmp.56 169 28 29 ];
         %tmp.57 = agetv %tmp.55 %tmp.56;
-        symbol [ VreDoSettingsData %tmp.59 173 32 49 ];
+        symbol [ VreDoSettingsData %tmp.59 169 32 49 ];
         %tmp.59 = getv ? :VreDoSettingsData;
-        symbol [ optionIdentifier %tmp.60 173 50 66 ];
+        symbol [ optionIdentifier %tmp.60 169 50 66 ];
         %tmp.60 = getv function %tmp.59 :optionIdentifier;
         %tmp.61 = lgetv %i.3;
-        symbol [ i %tmp.61 173 67 68 ];
+        symbol [ i %tmp.61 169 67 68 ];
         %tmp.62 = invoke %tmp.59 %tmp.60(%tmp.61);
         invoke %tmp.53 %tmp.54(%tmp.57, %tmp.62);
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_172_52_174_8_stop:
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_172_8_174_8_for_incr:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 172 ]
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_168_52_170_8_stop:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_168_8_170_8_for_incr:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 168 ]
         %tmp.63 = lgetv %i.3;
-        symbol [ i %tmp.63 172 44 45 ];
+        symbol [ i %tmp.63 168 44 45 ];
         %tmp.64 = 1;
         %tmp.65 = add %tmp.63 %tmp.64;
         lputv %i.3 %tmp.65;
-        symbol [ i %i.3 172 44 45 ];
-        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_172_8_174_8_for_test;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_172_8_174_8_for_end:
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_164_41_175_4_stop:
+        symbol [ i %i.3 168 44 45 ];
+        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_168_8_170_8_for_test;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_168_8_170_8_for_end:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_160_41_171_4_stop:
     }
 }
-[ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 178; @symbol_classdef = [VreDoComplicationDelegate,178,6,31]; @symbol_extends<0> = [WatchUi,178,40,47]; @symbol_extends<1> = [MenuInputDelegate,178,48,65]; ]
+[ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 174; @symbol_classdef = [VreDoComplicationDelegate,174,6,31]; @symbol_extends<0> = [WatchUi,174,40,47]; @symbol_extends<1> = [MenuInputDelegate,174,48,65]; ]
 class VreDoComplicationDelegate extends WatchUi.MenuInputDelegate {
-    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 178; ]
+    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 174; ]
     <init> {
     }
-    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 178; ]
+    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 174; ]
     static
     <init> {
     }
-    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 179; @position = 8; @symbol_vardef = [mPrefix,179,8,15]; ]
+    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 175; @position = 8; @symbol_vardef = [mPrefix,175,8,15]; ]
     var mPrefix = "complication";
-    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 180; @position = 8; @symbol_vardef = [mN,180,8,10]; ]
+    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 176; @position = 8; @symbol_vardef = [mN,176,8,10]; ]
     var mN = 1;
-    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 182; @symbol_functiondef = [initialize,182,13,23]; @symbol_param<0> = [prefix,182,24,30]; @symbol_param<1> = [n,182,32,33]; ]
+    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 178; @symbol_functiondef = [initialize,178,13,23]; @symbol_param<0> = [prefix,178,24,30]; @symbol_param<1> = [n,178,32,33]; ]
     function initialize(prefix, n) as Void {
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_182_35_186_4_start:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 183 8 ]
-        symbol [ MenuInputDelegate %tmp.2 183 8 25 ];
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_178_35_182_4_start:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 179 8 ]
+        symbol [ MenuInputDelegate %tmp.2 179 8 25 ];
         %tmp.2 = getv ? :MenuInputDelegate;
-        symbol [ initialize %tmp.3 183 26 36 ];
+        symbol [ initialize %tmp.3 179 26 36 ];
         %tmp.3 = getv function %tmp.2 :initialize;
         invoke %tmp.2 %tmp.3();
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 184 8 ]
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 180 8 ]
         %tmp.4 = lgetv %prefix;
-        symbol [ prefix %tmp.4 184 18 24 ];
-        symbol [ mPrefix ? 184 8 15 ];
+        symbol [ prefix %tmp.4 180 18 24 ];
+        symbol [ mPrefix ? 180 8 15 ];
         putv self :mPrefix %tmp.4;
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 185 8 ]
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 181 8 ]
         %tmp.5 = lgetv %n;
-        symbol [ n %tmp.5 185 13 14 ];
-        symbol [ mN ? 185 8 10 ];
+        symbol [ n %tmp.5 181 13 14 ];
+        symbol [ mN ? 181 8 10 ];
         putv self :mN %tmp.5;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_182_35_186_4_stop:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_178_35_182_4_stop:
     }
-    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 188; @symbol_functiondef = [onMenuItem,188,13,23]; @symbol_param<0> = [item,188,24,28]; ]
+    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 184; @symbol_functiondef = [onMenuItem,184,13,23]; @symbol_param<0> = [item,184,24,28]; ]
     function onMenuItem(item) {
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_188_30_199_4_start:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 189 8 ]
-        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_188_30_199_4_start" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_188_30_199_4_stop" ]
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_184_30_195_4_start:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 185 8 ]
+        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_184_30_195_4_start" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_184_30_195_4_stop" ]
         %optionIds.1 = local;
-        symbol [ optionIds %optionIds.1 189 12 21 ];
-        symbol [ VreDoSettingsData %tmp.2 189 24 41 ];
+        symbol [ optionIds %optionIds.1 185 12 21 ];
+        symbol [ VreDoSettingsData %tmp.2 185 24 41 ];
         %tmp.2 = getv ? :VreDoSettingsData;
-        symbol [ optionIdentifiers %tmp.3 189 42 59 ];
+        symbol [ optionIdentifiers %tmp.3 185 42 59 ];
         %tmp.3 = getv function %tmp.2 :optionIdentifiers;
         %tmp.4 = invoke %tmp.2 %tmp.3();
         lputv %optionIds.1 %tmp.4;
-        symbol [ optionIds %optionIds.1 189 12 21 ];
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 190 8 ]
-        for @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_190_8_196_8_for_test @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_190_8_196_8_for_incr @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_190_8_196_8_for_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_190_8_196_8_for_init:
-        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_190_8_196_8_for_begin" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_190_8_196_8_for_end" ]
+        symbol [ optionIds %optionIds.1 185 12 21 ];
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 186 8 ]
+        for @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_186_8_192_8_for_test @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_186_8_192_8_for_incr @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_186_8_192_8_for_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_186_8_192_8_for_init:
+        [ "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_186_8_192_8_for_begin" "_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_186_8_192_8_for_end" ]
         %i.2 = local;
-        symbol [ i %i.2 190 17 18 ];
+        symbol [ i %i.2 186 17 18 ];
         %tmp.5 = 0;
         lputv %i.2 %tmp.5;
-        symbol [ i %i.2 190 17 18 ];
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_190_8_196_8_for_test:
+        symbol [ i %i.2 186 17 18 ];
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_186_8_192_8_for_test:
         %tmp.6 = lgetv %i.2;
-        symbol [ i %tmp.6 190 24 25 ];
+        symbol [ i %tmp.6 186 24 25 ];
         %tmp.7 = lgetv %optionIds.1;
-        symbol [ optionIds %tmp.7 190 28 37 ];
-        symbol [ size %tmp.8 190 38 42 ];
+        symbol [ optionIds %tmp.7 186 28 37 ];
+        symbol [ size %tmp.8 186 38 42 ];
         %tmp.8 = getv function %tmp.7 :size;
         %tmp.9 = invoke %tmp.7 %tmp.8();
         %tmp.10 = lt %tmp.6 %tmp.9;
-        bf %tmp.10 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_190_8_196_8_for_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_190_8_196_8_for_begin:
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_190_54_196_8_start:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 191 12 ]
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_191_12_195_12_if_stmt:
+        bf %tmp.10 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_186_8_192_8_for_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_186_8_192_8_for_begin:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_186_54_192_8_start:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 187 12 ]
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_187_12_191_12_if_stmt:
         %tmp.11 = lgetv %item;
-        symbol [ item %tmp.11 191 16 20 ];
+        symbol [ item %tmp.11 187 16 20 ];
         %tmp.12 = lgetv %optionIds.1;
-        symbol [ optionIds %tmp.12 191 24 33 ];
+        symbol [ optionIds %tmp.12 187 24 33 ];
         %tmp.13 = lgetv %i.2;
-        symbol [ i %tmp.13 191 34 35 ];
+        symbol [ i %tmp.13 187 34 35 ];
         %tmp.14 = agetv %tmp.12 %tmp.13;
         %tmp.15 = eq %tmp.11 %tmp.14;
-        bf %tmp.15 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_191_12_195_12_if_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_191_12_195_12_if_true:
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_191_38_195_12_start:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 192 16 ]
-        symbol [ Application %tmp.16 192 16 27 ];
+        bf %tmp.15 @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_187_12_191_12_if_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_187_12_191_12_if_true:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_187_38_191_12_start:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 188 16 ]
+        symbol [ Application %tmp.16 188 16 27 ];
         %tmp.16 = getm $.Toybox.Application;
-        symbol [ Properties %tmp.17 192 28 38 ];
+        symbol [ Properties %tmp.17 188 28 38 ];
         %tmp.17 = getv %tmp.16 :Properties;
-        symbol [ setValue %tmp.18 192 39 47 ];
+        symbol [ setValue %tmp.18 188 39 47 ];
         %tmp.18 = getv function %tmp.17 :setValue;
-        symbol [ mPrefix %tmp.20 192 48 55 ];
+        symbol [ mPrefix %tmp.20 188 48 55 ];
         %tmp.20 = getv ? :mPrefix;
-        symbol [ mN %tmp.22 192 58 60 ];
+        symbol [ mN %tmp.22 188 58 60 ];
         %tmp.22 = getv ? :mN;
-        symbol [ format %tmp.23 192 61 67 ];
+        symbol [ format %tmp.23 188 61 67 ];
         %tmp.23 = getv function %tmp.22 :format;
         %tmp.24 = "%d";
         %tmp.25 = invoke %tmp.22 %tmp.23(%tmp.24);
         %tmp.26 = add %tmp.20 %tmp.25;
         %tmp.27 = lgetv %i.2;
-        symbol [ i %tmp.27 192 75 76 ];
+        symbol [ i %tmp.27 188 75 76 ];
         invoke %tmp.17 %tmp.18(%tmp.26, %tmp.27);
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 193 16 ]
-        symbol [ Application %tmp.28 193 16 27 ];
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 189 16 ]
+        symbol [ Application %tmp.28 189 16 27 ];
         %tmp.28 = getm $.Toybox.Application;
-        symbol [ Properties %tmp.29 193 28 38 ];
+        symbol [ Properties %tmp.29 189 28 38 ];
         %tmp.29 = getv %tmp.28 :Properties;
-        symbol [ setValue %tmp.30 193 39 47 ];
+        symbol [ setValue %tmp.30 189 39 47 ];
         %tmp.30 = getv function %tmp.29 :setValue;
         %tmp.31 = "useCustomComplications";
         %tmp.32 = true;
         invoke %tmp.29 %tmp.30(%tmp.31, %tmp.32);
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 194 16 ]
-        goto break @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_190_8_196_8_for_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_191_38_195_12_stop:
-        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_191_12_195_12_if_end;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_191_12_195_12_if_end:
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_190_54_196_8_stop:
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_190_8_196_8_for_incr:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 190 ]
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 190 16 ]
+        goto break @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_186_8_192_8_for_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_187_38_191_12_stop:
+        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_187_12_191_12_if_end;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_187_12_191_12_if_end:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_186_54_192_8_stop:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_186_8_192_8_for_incr:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 186 ]
         %tmp.33 = lgetv %i.2;
-        symbol [ i %tmp.33 190 46 47 ];
+        symbol [ i %tmp.33 186 46 47 ];
         %tmp.34 = 1;
         %tmp.35 = add %tmp.33 %tmp.34;
         lputv %i.2 %tmp.35;
-        symbol [ i %i.2 190 46 47 ];
-        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_190_8_196_8_for_test;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_190_8_196_8_for_end:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 197 8 ]
-        symbol [ WatchUi %tmp.36 197 8 15 ];
+        symbol [ i %i.2 186 46 47 ];
+        goto @_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_186_8_192_8_for_test;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_186_8_192_8_for_end:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 193 8 ]
+        symbol [ WatchUi %tmp.36 193 8 15 ];
         %tmp.36 = getm $.Toybox.WatchUi;
-        symbol [ requestUpdate %tmp.37 197 16 29 ];
+        symbol [ requestUpdate %tmp.37 193 16 29 ];
         %tmp.37 = getv function %tmp.36 :requestUpdate;
         invoke %tmp.36 %tmp.37();
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 198 8 ]
-        symbol [ WatchUi %tmp.38 198 8 15 ];
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 194 8 ]
+        symbol [ WatchUi %tmp.38 194 8 15 ];
         %tmp.38 = getm $.Toybox.WatchUi;
-        symbol [ popView %tmp.39 198 16 23 ];
+        symbol [ popView %tmp.39 194 16 23 ];
         %tmp.39 = getv function %tmp.38 :popView;
-        symbol [ WatchUi %tmp.40 198 24 31 ];
+        symbol [ WatchUi %tmp.40 194 24 31 ];
         %tmp.40 = getm $.Toybox.WatchUi;
-        symbol [ SLIDE_RIGHT %tmp.41 198 32 43 ];
+        symbol [ SLIDE_RIGHT %tmp.41 194 32 43 ];
         %tmp.41 = getv %tmp.40 :SLIDE_RIGHT;
         invoke %tmp.38 %tmp.39(%tmp.41);
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_188_30_199_4_stop:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_184_30_195_4_stop:
     }
 }
-[ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 202; @symbol_classdef = [VreDoSettingsData,202,6,23]; ]
+[ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 198; @symbol_classdef = [VreDoSettingsData,198,6,23]; ]
 class VreDoSettingsData {
-    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 202; ]
+    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 198; ]
     <init> {
     }
-    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 202; ]
+    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 198; ]
     static
     <init> {
     }
-    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 203; @symbol_functiondef = [options,203,20,27]; ]
+    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 199; @symbol_functiondef = [options,199,20,27]; ]
     static
     function options() {
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_203_30_205_4_start:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 204 8 ]
-        %tmp.1 = newa 37;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_199_30_201_4_start:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 200 8 ]
+        %tmp.1 = newa 38;
         %tmp.2 = "None";
         %tmp.3 = dup %tmp.1;
         %tmp.4 = aputv %tmp.3 0 %tmp.2;
@@ -1304,180 +1296,187 @@ _Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc
         %tmp.110 = "Next event";
         %tmp.111 = dup %tmp.109;
         %tmp.112 = aputv %tmp.111 36 %tmp.110;
-        ret %tmp.112;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_203_30_205_4_stop:
+        %tmp.113 = "Notifications";
+        %tmp.114 = dup %tmp.112;
+        %tmp.115 = aputv %tmp.114 37 %tmp.113;
+        ret %tmp.115;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_199_30_201_4_stop:
     }
-    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 207; @symbol_functiondef = [optionIdentifiers,207,20,37]; ]
+    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 203; @symbol_functiondef = [optionIdentifiers,203,20,37]; ]
     static
     function optionIdentifiers() {
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_207_40_209_4_start:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 208 8 ]
-        %tmp.1 = newa 37;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_203_40_205_4_start:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 204 8 ]
+        %tmp.1 = newa 38;
         %tmp.3 = const :option0;
-        symbol [ option0 %tmp.3 208 17 24 const ];
+        symbol [ option0 %tmp.3 204 17 24 const ];
         %tmp.4 = dup %tmp.1;
         %tmp.5 = aputv %tmp.4 0 %tmp.3;
         %tmp.7 = const :option1;
-        symbol [ option1 %tmp.7 208 27 34 const ];
+        symbol [ option1 %tmp.7 204 27 34 const ];
         %tmp.8 = dup %tmp.5;
         %tmp.9 = aputv %tmp.8 1 %tmp.7;
         %tmp.11 = const :option2;
-        symbol [ option2 %tmp.11 208 37 44 const ];
+        symbol [ option2 %tmp.11 204 37 44 const ];
         %tmp.12 = dup %tmp.9;
         %tmp.13 = aputv %tmp.12 2 %tmp.11;
         %tmp.15 = const :option3;
-        symbol [ option3 %tmp.15 208 47 54 const ];
+        symbol [ option3 %tmp.15 204 47 54 const ];
         %tmp.16 = dup %tmp.13;
         %tmp.17 = aputv %tmp.16 3 %tmp.15;
         %tmp.19 = const :option4;
-        symbol [ option4 %tmp.19 208 57 64 const ];
+        symbol [ option4 %tmp.19 204 57 64 const ];
         %tmp.20 = dup %tmp.17;
         %tmp.21 = aputv %tmp.20 4 %tmp.19;
         %tmp.23 = const :option5;
-        symbol [ option5 %tmp.23 208 67 74 const ];
+        symbol [ option5 %tmp.23 204 67 74 const ];
         %tmp.24 = dup %tmp.21;
         %tmp.25 = aputv %tmp.24 5 %tmp.23;
         %tmp.27 = const :option6;
-        symbol [ option6 %tmp.27 208 77 84 const ];
+        symbol [ option6 %tmp.27 204 77 84 const ];
         %tmp.28 = dup %tmp.25;
         %tmp.29 = aputv %tmp.28 6 %tmp.27;
         %tmp.31 = const :option7;
-        symbol [ option7 %tmp.31 208 87 94 const ];
+        symbol [ option7 %tmp.31 204 87 94 const ];
         %tmp.32 = dup %tmp.29;
         %tmp.33 = aputv %tmp.32 7 %tmp.31;
         %tmp.35 = const :option8;
-        symbol [ option8 %tmp.35 208 97 104 const ];
+        symbol [ option8 %tmp.35 204 97 104 const ];
         %tmp.36 = dup %tmp.33;
         %tmp.37 = aputv %tmp.36 8 %tmp.35;
         %tmp.39 = const :option9;
-        symbol [ option9 %tmp.39 208 107 114 const ];
+        symbol [ option9 %tmp.39 204 107 114 const ];
         %tmp.40 = dup %tmp.37;
         %tmp.41 = aputv %tmp.40 9 %tmp.39;
         %tmp.43 = const :option10;
-        symbol [ option10 %tmp.43 208 117 125 const ];
+        symbol [ option10 %tmp.43 204 117 125 const ];
         %tmp.44 = dup %tmp.41;
         %tmp.45 = aputv %tmp.44 10 %tmp.43;
         %tmp.47 = const :option11;
-        symbol [ option11 %tmp.47 208 128 136 const ];
+        symbol [ option11 %tmp.47 204 128 136 const ];
         %tmp.48 = dup %tmp.45;
         %tmp.49 = aputv %tmp.48 11 %tmp.47;
         %tmp.51 = const :option12;
-        symbol [ option12 %tmp.51 208 139 147 const ];
+        symbol [ option12 %tmp.51 204 139 147 const ];
         %tmp.52 = dup %tmp.49;
         %tmp.53 = aputv %tmp.52 12 %tmp.51;
         %tmp.55 = const :option13;
-        symbol [ option13 %tmp.55 208 150 158 const ];
+        symbol [ option13 %tmp.55 204 150 158 const ];
         %tmp.56 = dup %tmp.53;
         %tmp.57 = aputv %tmp.56 13 %tmp.55;
         %tmp.59 = const :option14;
-        symbol [ option14 %tmp.59 208 161 169 const ];
+        symbol [ option14 %tmp.59 204 161 169 const ];
         %tmp.60 = dup %tmp.57;
         %tmp.61 = aputv %tmp.60 14 %tmp.59;
         %tmp.63 = const :option15;
-        symbol [ option15 %tmp.63 208 172 180 const ];
+        symbol [ option15 %tmp.63 204 172 180 const ];
         %tmp.64 = dup %tmp.61;
         %tmp.65 = aputv %tmp.64 15 %tmp.63;
         %tmp.67 = const :option16;
-        symbol [ option16 %tmp.67 208 183 191 const ];
+        symbol [ option16 %tmp.67 204 183 191 const ];
         %tmp.68 = dup %tmp.65;
         %tmp.69 = aputv %tmp.68 16 %tmp.67;
         %tmp.71 = const :option17;
-        symbol [ option17 %tmp.71 208 194 202 const ];
+        symbol [ option17 %tmp.71 204 194 202 const ];
         %tmp.72 = dup %tmp.69;
         %tmp.73 = aputv %tmp.72 17 %tmp.71;
         %tmp.75 = const :option18;
-        symbol [ option18 %tmp.75 208 205 213 const ];
+        symbol [ option18 %tmp.75 204 205 213 const ];
         %tmp.76 = dup %tmp.73;
         %tmp.77 = aputv %tmp.76 18 %tmp.75;
         %tmp.79 = const :option19;
-        symbol [ option19 %tmp.79 208 216 224 const ];
+        symbol [ option19 %tmp.79 204 216 224 const ];
         %tmp.80 = dup %tmp.77;
         %tmp.81 = aputv %tmp.80 19 %tmp.79;
         %tmp.83 = const :option20;
-        symbol [ option20 %tmp.83 208 227 235 const ];
+        symbol [ option20 %tmp.83 204 227 235 const ];
         %tmp.84 = dup %tmp.81;
         %tmp.85 = aputv %tmp.84 20 %tmp.83;
         %tmp.87 = const :option21;
-        symbol [ option21 %tmp.87 208 238 246 const ];
+        symbol [ option21 %tmp.87 204 238 246 const ];
         %tmp.88 = dup %tmp.85;
         %tmp.89 = aputv %tmp.88 21 %tmp.87;
         %tmp.91 = const :option22;
-        symbol [ option22 %tmp.91 208 249 257 const ];
+        symbol [ option22 %tmp.91 204 249 257 const ];
         %tmp.92 = dup %tmp.89;
         %tmp.93 = aputv %tmp.92 22 %tmp.91;
         %tmp.95 = const :option23;
-        symbol [ option23 %tmp.95 208 260 268 const ];
+        symbol [ option23 %tmp.95 204 260 268 const ];
         %tmp.96 = dup %tmp.93;
         %tmp.97 = aputv %tmp.96 23 %tmp.95;
         %tmp.99 = const :option24;
-        symbol [ option24 %tmp.99 208 271 279 const ];
+        symbol [ option24 %tmp.99 204 271 279 const ];
         %tmp.100 = dup %tmp.97;
         %tmp.101 = aputv %tmp.100 24 %tmp.99;
         %tmp.103 = const :option25;
-        symbol [ option25 %tmp.103 208 282 290 const ];
+        symbol [ option25 %tmp.103 204 282 290 const ];
         %tmp.104 = dup %tmp.101;
         %tmp.105 = aputv %tmp.104 25 %tmp.103;
         %tmp.107 = const :option26;
-        symbol [ option26 %tmp.107 208 293 301 const ];
+        symbol [ option26 %tmp.107 204 293 301 const ];
         %tmp.108 = dup %tmp.105;
         %tmp.109 = aputv %tmp.108 26 %tmp.107;
         %tmp.111 = const :option27;
-        symbol [ option27 %tmp.111 208 304 312 const ];
+        symbol [ option27 %tmp.111 204 304 312 const ];
         %tmp.112 = dup %tmp.109;
         %tmp.113 = aputv %tmp.112 27 %tmp.111;
         %tmp.115 = const :option28;
-        symbol [ option28 %tmp.115 208 315 323 const ];
+        symbol [ option28 %tmp.115 204 315 323 const ];
         %tmp.116 = dup %tmp.113;
         %tmp.117 = aputv %tmp.116 28 %tmp.115;
         %tmp.119 = const :option29;
-        symbol [ option29 %tmp.119 208 326 334 const ];
+        symbol [ option29 %tmp.119 204 326 334 const ];
         %tmp.120 = dup %tmp.117;
         %tmp.121 = aputv %tmp.120 29 %tmp.119;
         %tmp.123 = const :option30;
-        symbol [ option30 %tmp.123 208 337 345 const ];
+        symbol [ option30 %tmp.123 204 337 345 const ];
         %tmp.124 = dup %tmp.121;
         %tmp.125 = aputv %tmp.124 30 %tmp.123;
         %tmp.127 = const :option31;
-        symbol [ option31 %tmp.127 208 348 356 const ];
+        symbol [ option31 %tmp.127 204 348 356 const ];
         %tmp.128 = dup %tmp.125;
         %tmp.129 = aputv %tmp.128 31 %tmp.127;
         %tmp.131 = const :option32;
-        symbol [ option32 %tmp.131 208 359 367 const ];
+        symbol [ option32 %tmp.131 204 359 367 const ];
         %tmp.132 = dup %tmp.129;
         %tmp.133 = aputv %tmp.132 32 %tmp.131;
         %tmp.135 = const :option33;
-        symbol [ option33 %tmp.135 208 370 378 const ];
+        symbol [ option33 %tmp.135 204 370 378 const ];
         %tmp.136 = dup %tmp.133;
         %tmp.137 = aputv %tmp.136 33 %tmp.135;
         %tmp.139 = const :option34;
-        symbol [ option34 %tmp.139 208 381 389 const ];
+        symbol [ option34 %tmp.139 204 381 389 const ];
         %tmp.140 = dup %tmp.137;
         %tmp.141 = aputv %tmp.140 34 %tmp.139;
         %tmp.143 = const :option35;
-        symbol [ option35 %tmp.143 208 392 400 const ];
+        symbol [ option35 %tmp.143 204 392 400 const ];
         %tmp.144 = dup %tmp.141;
         %tmp.145 = aputv %tmp.144 35 %tmp.143;
         %tmp.147 = const :option36;
-        symbol [ option36 %tmp.147 208 403 411 const ];
+        symbol [ option36 %tmp.147 204 403 411 const ];
         %tmp.148 = dup %tmp.145;
         %tmp.149 = aputv %tmp.148 36 %tmp.147;
-        ret %tmp.149;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_207_40_209_4_stop:
+        %tmp.151 = const :option37;
+        symbol [ option37 %tmp.151 204 414 422 const ];
+        %tmp.152 = dup %tmp.149;
+        %tmp.153 = aputv %tmp.152 37 %tmp.151;
+        ret %tmp.153;
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_203_40_205_4_stop:
     }
-    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 211; @symbol_functiondef = [optionIdentifier,211,20,36]; @symbol_param<0> = [index,211,37,42]; ]
+    [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 207; @symbol_functiondef = [optionIdentifier,207,20,36]; @symbol_param<0> = [index,207,37,42]; ]
     static
     function optionIdentifier(index) {
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_211_44_211_81_start:
-[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 211 46 ]
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_207_44_207_81_start:
+[ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 207 46 ]
         %tmp.1 = self;
-        symbol [ optionIdentifiers %tmp.2 211 53 70 ];
+        symbol [ optionIdentifiers %tmp.2 207 53 70 ];
         %tmp.2 = getv function %tmp.1 :optionIdentifiers;
         %tmp.3 = invoke %tmp.1 %tmp.2();
         %tmp.4 = lgetv %index;
-        symbol [ index %tmp.4 211 73 78 ];
+        symbol [ index %tmp.4 207 73 78 ];
         %tmp.5 = agetv %tmp.3 %tmp.4;
         ret %tmp.5;
-_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_211_44_211_81_stop:
+_Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_207_44_207_81_stop:
     }
 }
 [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 1; ]

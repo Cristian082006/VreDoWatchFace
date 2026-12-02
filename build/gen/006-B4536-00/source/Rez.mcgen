@@ -750,6 +750,7 @@ module Rez {
         (:initialized) var locdata13 as ResourceId;
         (:initialized) var WeatherSourceGarmin as ResourceId;
         (:initialized) var Steps as ResourceId;
+        (:initialized) var NotificationCount as ResourceId;
         (:initialized) var Complication5Title as ResourceId;
         (:initialized) var HeartRate as ResourceId;
         (:initialized) var Temperature as ResourceId;
