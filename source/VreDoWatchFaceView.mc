@@ -210,6 +210,17 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         }
     }
 
+    function notificationCountText() {
+        try {
+            var id = new Complications.Id(Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT);
+            var data = Complications.getComplication(id);
+            if (data == null || data.value == null) { return "0"; }
+            return data.value.toString();
+        } catch (e) {
+            return "--";
+        }
+    }
+
     function spo2Text() {
         try {
             var it = SensorHistory.getOxygenSaturationHistory({:period => 20, :order => SensorHistory.ORDER_NEWEST_FIRST});
@@ -332,7 +343,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         var doy = info.day;
         for (var m = 0; m < info.month - 1; m += 1) { doy += days[m]; }
         var week = Math.floor(doy / 7.0) + 1;
-        return "WK" + week.format("%02d");
+        return week.format("%02d");
     }
 
     function drawDialNumbers(dc, cx, cy, color, digitalMode) {
@@ -356,7 +367,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
 
     function metricIcons() {
         // câte o iconiță unică per metrică (33 = dinamic 8-12/14, 32 = fără icon)
-        return [0, 1, 5, 4, 7, 6, 17, 18, 14, 19, 16, 13, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 2, 31, 3, 32, 33, 34, 35, 15, 36, -1, 14, 37, 38];
+        return [0, 1, 5, 4, 7, 6, 17, 18, 14, 19, 16, 13, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 2, 31, 3, 32, 33, 34, 35, 15, 36, -1, 14, 37, 38, 38];
     }
 
     function buildMetricValues() {
@@ -394,7 +405,8 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             vo2maxText(),
             precipInfo[:label],
             weekOfYearText(),
-            nextEventText()];
+            nextEventText(),
+            notificationCountText()];
         return values;
     }
 
@@ -689,6 +701,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         if (type == Complications.COMPLICATION_TYPE_DATE) { return 34; }
         if (type == Complications.COMPLICATION_TYPE_WEEKDAY_MONTHDAY) { return 11; }
         if (type == Complications.COMPLICATION_TYPE_CALENDAR_EVENTS) { return 35; }
+        if (type == Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT) { return 36; }
         return -1;
     }
 
@@ -1354,7 +1367,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
         dc.drawCircle(x, y, 10);
         dc.setColor(color, color);
-        dc.fillPolygon([x + 1, y - 7, x - 3, y - 1, x - 6, y - 4, x - 2, y + 2, x + 2, y - 1, x + 5, y - 6]);
+        dc.fillPolygon([[x + 1, y - 7], [x - 3, y - 1], [x - 6, y - 4], [x - 2, y + 2], [x + 2, y - 1], [x + 5, y - 6]]);
     }
 
     function drawRouteIcon(dc, x, y, color) {
@@ -1474,14 +1487,14 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
         dc.drawCircle(x, y, 10);
         dc.setColor(color, color);
-        dc.fillPolygon([x, y - 7, x + 3, y, x, y + 7, x - 3, y]);
+        dc.fillPolygon([[x, y - 7], [x + 3, y], [x, y + 7], [x - 3, y]]);
     }
 
     function drawFlagIcon(dc, x, y, color) {
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
         dc.drawLine(x - 6, y + 10, x - 6, y - 10);
         dc.setColor(color, color);
-        dc.fillPolygon([x - 6, y - 10, x + 8, y - 6, x - 6, y - 2]);
+        dc.fillPolygon([[x - 6, y - 10], [x + 8, y - 6], [x - 6, y - 2]]);
     }
 
     function drawClimbIcon(dc, x, y, color) {
@@ -1692,7 +1705,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         dc.drawRectangle(x - 12, y - 8, 21, 16);
         dc.drawRectangle(x + 9, y - 4, 4, 8);
         dc.setColor(color, color);
-        dc.fillPolygon([x - 3, y + 6, x + 1, y - 1, x - 2, y - 1, x - 6, y - 6, x - 2, y + 2, x + 1, y + 2]);
+        dc.fillPolygon([[x - 3, y + 6], [x + 1, y - 1], [x - 2, y - 1], [x - 6, y - 6], [x - 2, y + 2], [x + 1, y + 2]]);
     }
 
     // SpO2: droplet (folosește drawDropIcon existent mai jos).

@@ -49,6 +49,7 @@
     <string id="Vo2Max">VO2 Max</string>
     <string id="PrecipForecast">Precip forecast</string>
     <string id="WeekOfYear">Week number</string>
+    <string id="NotificationCount">Notifications</string>
     <string id="WeatherSourceTitle">Weather source</string>
     <string id="WeatherSourceGarmin">Garmin (built-in)</string>
     <string id="WeatherSourceOWM">OpenWeatherMap</string>
