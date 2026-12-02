@@ -343,7 +343,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         var doy = info.day;
         for (var m = 0; m < info.month - 1; m += 1) { doy += days[m]; }
         var week = Math.floor(doy / 7.0) + 1;
-        return week.format("%02d");
+        return "CW" + week.format("%02d");
     }
 
     function drawDialNumbers(dc, cx, cy, color, digitalMode) {
