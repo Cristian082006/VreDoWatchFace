@@ -558,6 +558,12 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         return texts;
     }
 
+    // Training status (42) se desenează cu font mic, ca să încapă textul lung ("productive").
+    function metricFont(metricIndex, uniformFont) {
+        if (metricIndex == 42) { return mMetricFonts[7]; }
+        return uniformFont;
+    }
+
     function drawBottomMetrics(dc, lowPower, color, values, icons, uniformFont) {
         var centers = [136, 227, 318];
         var slotWidths = [90, 90, 90];
@@ -575,7 +581,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             var row = i < 3 ? 0 : 1;
             var center = centers[i % 3];
             var y = row == 0 ? 257 : 304;
-            drawPackedMetricWithFont(dc, center, y + 22, slotWidths[i % 3], complicationIcon(metricIndex, icons[metricIndex]), values[metricIndex], color, lowPower ? color : metricAccent(complicationIcon(metricIndex, icons[metricIndex])), uniformFont, complicationSubtitle(metricIndex));
+            drawPackedMetricWithFont(dc, center, y + 22, slotWidths[i % 3], complicationIcon(metricIndex, icons[metricIndex]), values[metricIndex], color, lowPower ? color : metricAccent(complicationIcon(metricIndex, icons[metricIndex])), metricFont(metricIndex, uniformFont), complicationSubtitle(metricIndex));
         }
         drawSelectedComplicationOutline(dc);
     }
@@ -700,7 +706,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             var text = values[metricIndex];
             if (metricIndex == 32 && data.value != null) { text = data.value.toString(); }
             drawPackedMetricWithFont(dc, centerX, centerY, 86, complicationIcon(metricIndex, icons[metricIndex]), text, color,
-                lowPower ? color : metricAccent(complicationIcon(metricIndex, icons[metricIndex])), uniformFont, complicationSubtitle(metricIndex));
+                lowPower ? color : metricAccent(complicationIcon(metricIndex, icons[metricIndex])), metricFont(metricIndex, uniformFont), complicationSubtitle(metricIndex));
             return;
         }
         var value = data.value;
@@ -882,7 +888,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             var mi = selected - 1;
             if (mi < 0 || mi >= values.size()) { continue; }
             var iconColor = lowPower ? color : metricAccent(icons[mi]);
-            drawPackedWeatherDetail(dc, px, py, 126, complicationIcon(mi, icons[mi]), values[mi], color, lowPower ? color : metricAccent(complicationIcon(mi, icons[mi])), uniformFont, complicationSubtitle(mi));
+            drawPackedWeatherDetail(dc, px, py, 126, complicationIcon(mi, icons[mi]), values[mi], color, lowPower ? color : metricAccent(complicationIcon(mi, icons[mi])), metricFont(mi, uniformFont), complicationSubtitle(mi));
         }
     }
 
