@@ -1211,6 +1211,8 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     function drawDateContents(dc, color) {
         drawCalendarIcon(dc, 91, 78, color);
         drawText(dc, 117, 103, currentDateLine(), mDateFont, color);
+        dc.setColor(0x8A9099, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(168, 122, mMetricFonts[7], APP_VERSION, Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     function drawWeatherContents(dc, weather, lowPower, textColor) {
