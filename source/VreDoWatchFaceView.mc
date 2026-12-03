@@ -331,7 +331,21 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         // Only the precipitation forecast carries a secondary line ("in 5h", "in 2z", "acum").
         if (metricIndex == 33 && mPrecipWhen != null) { return mPrecipWhen; }
         if (metricIndex == 32) { return "vo2max"; }
+        if (metricIndex == 24) { return pressureWeatherSymbol(); } // pressure: weather tendency symbol
         return null;
+    }
+
+    // Barometric pressure -> weather tendency symbol (no history available, so level-based).
+    function pressureWeatherSymbol() {
+        var current = getWeatherSnapshot();
+        var p = current == null ? null : current.pressure;
+        if (p == null) { return null; }
+        if (p > 2000) { p = p / 100; } // Pa -> hPa
+        if (p >= 1022) { return "sunny"; }
+        if (p >= 1012) { return "fair"; }
+        if (p >= 1002) { return "cloudy"; }
+        if (p >= 992) { return "rain"; }
+        return "storm";
     }
 
 
@@ -386,6 +400,11 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         var current = getWeatherSnapshot();
         if (low == null && current != null) { low = current.lowTemperature; }
         if (high == null && current != null) { high = current.highTemperature; }
+        // High/low trebuie să includă și temperatura curentă (ex. frig dimineața înainte de prognoză).
+        if (current != null && current.temperature != null) {
+            if (low == null || current.temperature < low) { low = current.temperature; }
+            if (high == null || current.temperature > high) { high = current.temperature; }
+        }
         var wind = current == null ? null : current.windSpeed;
         var owmTemp = null, owmHum = null, owmWindKmh = null;
         if (useOwm()) {
@@ -481,6 +500,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     function recoveryText(mins) {
         if (mins == null) { return "--"; }
         if (mins > 5000) { mins = mins / 60; } // unii provideri trimit secunde
+        else if (mins <= 48) { mins = mins * 60; } // unii provideri trimit ore
         if (mins >= 120) { return (mins / 60).format("%d") + "h"; }
         return mins.format("%d") + "m";
     }
