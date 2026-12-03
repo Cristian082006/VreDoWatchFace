@@ -367,7 +367,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
 
     function metricIcons() {
         // câte o iconiță unică per metrică (33 = dinamic 8-12/14, 32 = fără icon)
-        return [0, 1, 5, 4, 7, 6, 17, 18, 14, 19, 16, 13, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 2, 31, 3, 32, 33, 34, 35, 15, 36, -1, 14, 37, 38, 38, 33, 33, 33, 33];
+        return [0, 1, 5, 4, 7, 6, 17, 18, 14, 19, 16, 13, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 2, 31, 3, 32, 33, 34, 35, 15, 36, -1, 14, 37, 38, 38, 33, 33, 33, 33, 28, 20, 21, 21];
     }
 
     function buildMetricValues() {
@@ -410,7 +410,11 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             racePredictorText(Complications.COMPLICATION_TYPE_RACE_PREDICTOR_5K),
             racePredictorText(Complications.COMPLICATION_TYPE_RACE_PREDICTOR_10K),
             racePredictorText(Complications.COMPLICATION_TYPE_RACE_PREDICTOR_HALF_MARATHON),
-            racePredictorText(Complications.COMPLICATION_TYPE_RACE_PREDICTOR_MARATHON)];
+            racePredictorText(Complications.COMPLICATION_TYPE_RACE_PREDICTOR_MARATHON),
+            genericComplicationText(Complications.COMPLICATION_TYPE_SLEEP_SCORE),
+            genericComplicationText(Complications.COMPLICATION_TYPE_TRAINING_STATUS),
+            weeklyDistanceText(Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE),
+            weeklyDistanceText(Complications.COMPLICATION_TYPE_WEEKLY_BIKE_DISTANCE)];
         return values;
     }
 
@@ -418,6 +422,22 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         try {
             var data = Complications.getComplication(new Complications.Id(type));
             if (data != null && data.value != null) { return raceTimeText(data.value); }
+        } catch (e) { }
+        return "--";
+    }
+
+    function genericComplicationText(type) {
+        try {
+            var data = Complications.getComplication(new Complications.Id(type));
+            if (data != null && data.value != null) { return data.value.toString(); }
+        } catch (e) { }
+        return "--";
+    }
+
+    function weeklyDistanceText(type) {
+        try {
+            var data = Complications.getComplication(new Complications.Id(type));
+            if (data != null && data.value != null) { return (data.value / 1000.0).format("%.1f") + "km"; }
         } catch (e) { }
         return "--";
     }
@@ -719,6 +739,10 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         if (type == Complications.COMPLICATION_TYPE_RACE_PREDICTOR_10K) { return 38; }
         if (type == Complications.COMPLICATION_TYPE_RACE_PREDICTOR_HALF_MARATHON) { return 39; }
         if (type == Complications.COMPLICATION_TYPE_RACE_PREDICTOR_MARATHON) { return 40; }
+        if (type == Complications.COMPLICATION_TYPE_SLEEP_SCORE) { return 41; }
+        if (type == Complications.COMPLICATION_TYPE_TRAINING_STATUS) { return 42; }
+        if (type == Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE) { return 43; }
+        if (type == Complications.COMPLICATION_TYPE_WEEKLY_BIKE_DISTANCE) { return 44; }
         if (type == Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT) { return 36; }
         return -1;
     }
