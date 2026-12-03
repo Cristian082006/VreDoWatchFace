@@ -14,7 +14,7 @@ using Toybox.WatchUi;
 using Toybox.Weather;
 
 class VreDoWatchFaceView extends WatchUi.WatchFace {
-    const APP_VERSION = "v1.3.1";
+    const APP_VERSION = "v1.5.0";
     var mEditMode = false;
     var mLowPower = false;
     var mValueFont = null;

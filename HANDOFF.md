@@ -26,7 +26,7 @@ Developer key (persistent): `~/.garmin-keys/vredo_key.der` (+ `.pem`). NEVER reg
 - Precip forecast: current → hourly 48h → daily up to 14 days; label Rain/Snow/Sleet/Hail/FrzRain + "acum"/"in Xh"/"in Xz".
 - Location: OWM place → GPS + local DB (`resources/strings/locations.xml`, 3028 UATs, incremental time-budgeted scan in `nearestRomanianCity`, 150 ms/redraw) if in Romania → Garmin `observationLocationName` → coordinates. Abroad: Garmin weather name (city-level).
 - "upd HH:MM" small text under current temperature = last weather update time.
-- Version on screen (under date): `APP_VERSION` const in VreDoWatchFaceView.mc:17 — **bump manually every release** (currently v1.3.1).
+- Version on screen (under date): `APP_VERSION` const in VreDoWatchFaceView.mc:17 — **bump manually every release** (currently v1.5.0).
 - Recovery time: hours if >= 120 min (values > 5000 treated as seconds).
 - Race predictors shown in minutes. Weekly run/bike in km. Sunrise/sunset, pace predictors, golf, forecast 1-3 day, current-temp removed from Data menu; single "blank" (INVALID) entry at top of each slot list.
 
