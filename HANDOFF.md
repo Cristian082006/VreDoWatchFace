@@ -37,3 +37,6 @@ Dashboard: Add New App → upload `/private/tmp/VreDo-fenix8-release.iq`, images
 ## Known limitations
 - `Toybox.Networking` is NOT available in watchface app type — no HTTP from the watch; OWM only via the web settings page on the phone.
 - Location DB covers Romania UAT seats only; abroad = Garmin city name.
+
+## REGULA DE RELEASE (obligatoriu)
+La fiecare release nou: incrementează `APP_VERSION` în `source/VreDoWatchFaceView.mc:17` (apare mic sub data pe ceas) și anunță utilizatorul de versiunea nouă. Apoi rebuild dev + release și commit+push (inclusiv `releases/VreDo-fenix8-release.iq`).

@@ -431,7 +431,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             racePredictorText(Complications.COMPLICATION_TYPE_RACE_PREDICTOR_HALF_MARATHON),
             racePredictorText(Complications.COMPLICATION_TYPE_RACE_PREDICTOR_MARATHON),
             genericComplicationText(Complications.COMPLICATION_TYPE_SLEEP_SCORE),
-            genericComplicationText(Complications.COMPLICATION_TYPE_TRAINING_STATUS),
+            genericComplicationText(Complications.COMPLICATION_TYPE_TRAINING_STATUS).toLower(),
             weeklyDistanceText(Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE),
             weeklyDistanceText(Complications.COMPLICATION_TYPE_WEEKLY_BIKE_DISTANCE)];
         return values;
