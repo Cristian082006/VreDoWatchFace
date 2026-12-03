@@ -56,4 +56,8 @@
     <string id="OwmApiKeyTitle">OpenWeather API key</string>
     <string id="OwmCityTitle">OpenWeather city (e.g. Bucharest,RO)</string>
     <string id="MoveBar">Move bar</string>
+    <string id="Race5K">5K time</string>
+    <string id="Race10K">10K time</string>
+    <string id="RaceHalf">Half marathon</string>
+    <string id="RaceMarathon">Marathon</string>
 </strings>

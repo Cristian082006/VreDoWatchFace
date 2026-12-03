@@ -367,7 +367,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
 
     function metricIcons() {
         // câte o iconiță unică per metrică (33 = dinamic 8-12/14, 32 = fără icon)
-        return [0, 1, 5, 4, 7, 6, 17, 18, 14, 19, 16, 13, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 2, 31, 3, 32, 33, 34, 35, 15, 36, -1, 14, 37, 38, 38];
+        return [0, 1, 5, 4, 7, 6, 17, 18, 14, 19, 16, 13, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 2, 31, 3, 32, 33, 34, 35, 15, 36, -1, 14, 37, 38, 38, 33, 33, 33, 33];
     }
 
     function buildMetricValues() {
@@ -406,8 +406,20 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             precipInfo[:label],
             weekOfYearText(),
             nextEventText(),
-            notificationCountText()];
+            notificationCountText(),
+            racePredictorText(Complications.COMPLICATION_TYPE_RACE_PREDICTOR_5K),
+            racePredictorText(Complications.COMPLICATION_TYPE_RACE_PREDICTOR_10K),
+            racePredictorText(Complications.COMPLICATION_TYPE_RACE_PREDICTOR_HALF_MARATHON),
+            racePredictorText(Complications.COMPLICATION_TYPE_RACE_PREDICTOR_MARATHON)];
         return values;
+    }
+
+    function racePredictorText(type) {
+        try {
+            var data = Complications.getComplication(new Complications.Id(type));
+            if (data != null && data.value != null) { return raceTimeText(data.value); }
+        } catch (e) { }
+        return "--";
     }
 
     // ActivityMonitor.Info.distance is reported in centimeters.
@@ -702,6 +714,11 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         if (type == Complications.COMPLICATION_TYPE_DATE) { return 34; }
         if (type == Complications.COMPLICATION_TYPE_WEEKDAY_MONTHDAY) { return 11; }
         if (type == Complications.COMPLICATION_TYPE_CALENDAR_EVENTS) { return 35; }
+        if (type == Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT) { return 36; }
+        if (type == Complications.COMPLICATION_TYPE_RACE_PREDICTOR_5K) { return 37; }
+        if (type == Complications.COMPLICATION_TYPE_RACE_PREDICTOR_10K) { return 38; }
+        if (type == Complications.COMPLICATION_TYPE_RACE_PREDICTOR_HALF_MARATHON) { return 39; }
+        if (type == Complications.COMPLICATION_TYPE_RACE_PREDICTOR_MARATHON) { return 40; }
         if (type == Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT) { return 36; }
         return -1;
     }
