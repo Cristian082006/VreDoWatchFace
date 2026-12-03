@@ -55,4 +55,5 @@
     <string id="WeatherSourceOWM">OpenWeatherMap</string>
     <string id="OwmApiKeyTitle">OpenWeather API key</string>
     <string id="OwmCityTitle">OpenWeather city (e.g. Bucharest,RO)</string>
+    <string id="MoveBar">Move bar</string>
 </strings>
