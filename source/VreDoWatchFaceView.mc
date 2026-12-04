@@ -14,7 +14,7 @@ using Toybox.WatchUi;
 using Toybox.Weather;
 
 class VreDoWatchFaceView extends WatchUi.WatchFace {
-    const APP_VERSION = "v1.7.0";
+    const APP_VERSION = "v1.7.1";
     var mEditMode = false;
     var mLowPower = false;
     var mValueFont = null;
@@ -243,10 +243,17 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
 
     function precipConditionLabel(c) {
         if (c == Weather.CONDITION_RAIN || c == Weather.CONDITION_HEAVY_RAIN || c == Weather.CONDITION_LIGHT_RAIN ||
-            c == Weather.CONDITION_SHOWERS || c == Weather.CONDITION_DRIZZLE) { return "Rain"; }
+            c == Weather.CONDITION_SHOWERS || c == Weather.CONDITION_LIGHT_SHOWERS || c == Weather.CONDITION_HEAVY_SHOWERS ||
+            c == Weather.CONDITION_SCATTERED_SHOWERS || c == Weather.CONDITION_CHANCE_OF_SHOWERS ||
+            c == Weather.CONDITION_DRIZZLE || c == Weather.CONDITION_CLOUDY_CHANCE_OF_RAIN ||
+            c == Weather.CONDITION_UNKNOWN_PRECIPITATION) { return "Rain"; }
         if (c == Weather.CONDITION_SNOW || c == Weather.CONDITION_HEAVY_SNOW || c == Weather.CONDITION_LIGHT_SNOW ||
-            c == Weather.CONDITION_FLURRIES) { return "Snow"; }
-        if (c == Weather.CONDITION_SLEET || c == Weather.CONDITION_WINTRY_MIX || c == Weather.CONDITION_RAIN_SNOW) { return "Sleet"; }
+            c == Weather.CONDITION_FLURRIES || c == Weather.CONDITION_CHANCE_OF_SNOW ||
+            c == Weather.CONDITION_CLOUDY_CHANCE_OF_SNOW) { return "Snow"; }
+        if (c == Weather.CONDITION_SLEET || c == Weather.CONDITION_WINTRY_MIX || c == Weather.CONDITION_RAIN_SNOW ||
+            c == Weather.CONDITION_LIGHT_RAIN_SNOW || c == Weather.CONDITION_HEAVY_RAIN_SNOW ||
+            c == Weather.CONDITION_CHANCE_OF_RAIN_SNOW || c == Weather.CONDITION_CLOUDY_CHANCE_OF_RAIN_SNOW ||
+            c == Weather.CONDITION_ICE || c == Weather.CONDITION_ICE_SNOW) { return "Sleet"; }
         if (c == Weather.CONDITION_HAIL) { return "Hail"; }
         if (c == Weather.CONDITION_FREEZING_RAIN) { return "FrzRain"; }
         return null;
@@ -271,6 +278,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
                 if (hour.forecastTime != null && !hour.forecastTime.greaterThan(now)) { continue; }
                 if (hour.forecastTime != null && hour.forecastTime.greaterThan(horizon)) { break; }
                 var lbl = precipConditionLabel(hour.condition);
+                if (lbl == null && hour.precipitationChance != null && hour.precipitationChance >= 50) { lbl = "Rain"; }
                 if (lbl != null) {
                     var when = "acum";
                     if (hour.forecastTime != null) {
