@@ -14,7 +14,7 @@ using Toybox.WatchUi;
 using Toybox.Weather;
 
 class VreDoWatchFaceView extends WatchUi.WatchFace {
-    const APP_VERSION = "v1.7.2";
+    const APP_VERSION = "v1.7.3";
     var mEditMode = false;
     var mLowPower = false;
     var mValueFont = null;
@@ -266,7 +266,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         var current = getWeatherSnapshot();
         if (current != null && current.condition != null) {
             var label = precipConditionLabel(current.condition);
-            if (label != null) { return {:label => label, :when => "acum"}; }
+            if (label != null) { return {:label => label, :when => "now"}; }
         }
         var now = Time.now();
         var hourly = Weather.getHourlyForecast();
@@ -280,12 +280,12 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
                 var lbl = precipConditionLabel(hour.condition);
                 if (lbl == null && hour.precipitationChance != null && hour.precipitationChance >= 50) { lbl = "Rain"; }
                 if (lbl != null) {
-                    var when = "acum";
+                    var when = "now";
                     if (hour.forecastTime != null) {
                         var hours = Math.floor((hour.forecastTime.value() - now.value()) / 3600);
-                        if (hours <= 0) { when = "acum"; }
+                        if (hours <= 0) { when = "now"; }
                         else if (hours < 24) { when = "in " + hours.format("%d") + "h"; }
-                        else { when = "in " + Math.round(hours / 24.0).format("%d") + "z"; }
+                        else { when = "in " + Math.round(hours / 24.0).format("%d") + "d"; }
                     }
                     return {:label => lbl, :when => when};
                 }
@@ -306,7 +306,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
                 if (dlbl == null) { dlbl = "Rain"; }
                 var days = Math.round((ft.value() - now.value()) / 86400.0);
                 if (days < 1) { days = 1; }
-                return {:label => dlbl, :when => "in " + days.format("%d") + "z"};
+                return {:label => dlbl, :when => "in " + days.format("%d") + "d"};
             }
         }
         return current != null && current.condition != null ? none : {:label => "--", :when => null};
@@ -336,7 +336,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     }
 
     function complicationSubtitle(metricIndex) {
-        // Only the precipitation forecast carries a secondary line ("in 5h", "in 2z", "acum").
+        // Only the precipitation forecast carries a secondary line ("in 5h", "in 2d", "now").
         if (metricIndex == 33 && mPrecipWhen != null) { return mPrecipWhen; }
         if (metricIndex == 32) { return "vo2max"; }
         return null;
@@ -1631,6 +1631,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             dc.fillCircle(x - 4, y + 9, 1.6);
             dc.fillCircle(x, y + 7, 1.6);
             dc.fillCircle(x + 4, y + 9, 1.6);
+        } else if (kind == 14) { // plain cloud, no precipitation ("None"/"--")
         } else { // freezing rain
             dc.drawLine(x - 4, y + 7, x - 5, y + 11);
             dc.fillCircle(x + 4, y + 9, 1.4);
