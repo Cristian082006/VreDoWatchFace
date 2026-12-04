@@ -14,7 +14,7 @@ using Toybox.WatchUi;
 using Toybox.Weather;
 
 class VreDoWatchFaceView extends WatchUi.WatchFace {
-    const APP_VERSION = "v1.7.3";
+    const APP_VERSION = "v1.7.4";
     var mEditMode = false;
     var mLowPower = false;
     var mValueFont = null;
@@ -342,6 +342,12 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         return null;
     }
 
+    function complicationText(metricIndex, text) {
+        // "None"/"--" precip: show only the plain cloud icon, no text.
+        if (metricIndex == 33 && (mPrecipLabel == "None" || mPrecipLabel == "--")) { return ""; }
+        return text;
+    }
+
     // Barometric pressure -> weather tendency symbol (no history available, so level-based).
     function pressureWeatherSymbol() {
         var current = getWeatherSnapshot();
@@ -590,7 +596,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             var row = i < 3 ? 0 : 1;
             var center = centers[i % 3];
             var y = row == 0 ? 257 : 304;
-            drawPackedMetricWithFont(dc, center, y + 22, slotWidths[i % 3], complicationIcon(metricIndex, icons[metricIndex]), values[metricIndex], color, lowPower ? color : metricAccent(complicationIcon(metricIndex, icons[metricIndex])), metricFont(metricIndex, uniformFont), complicationSubtitle(metricIndex));
+            drawPackedMetricWithFont(dc, center, y + 22, slotWidths[i % 3], complicationIcon(metricIndex, icons[metricIndex]), complicationText(metricIndex, values[metricIndex]), color, lowPower ? color : metricAccent(complicationIcon(metricIndex, icons[metricIndex])), metricFont(metricIndex, uniformFont), complicationSubtitle(metricIndex));
         }
         drawSelectedComplicationOutline(dc);
     }
@@ -712,7 +718,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             var centerX = [136, 227, 318][index % 3];
             var centerY = index < 3 ? 279 : 326;
             // VO2max run and bike have different values: take the complication's own value.
-            var text = values[metricIndex];
+            var text = complicationText(metricIndex, values[metricIndex]);
             if (metricIndex == 32 && data.value != null) { text = data.value.toString(); }
             drawPackedMetricWithFont(dc, centerX, centerY, 86, complicationIcon(metricIndex, icons[metricIndex]), text, color,
                 lowPower ? color : metricAccent(complicationIcon(metricIndex, icons[metricIndex])), metricFont(metricIndex, uniformFont), complicationSubtitle(metricIndex));
@@ -897,7 +903,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             var mi = selected - 1;
             if (mi < 0 || mi >= values.size()) { continue; }
             var iconColor = lowPower ? color : metricAccent(icons[mi]);
-            drawPackedWeatherDetail(dc, px, py, 126, complicationIcon(mi, icons[mi]), values[mi], color, lowPower ? color : metricAccent(complicationIcon(mi, icons[mi])), metricFont(mi, uniformFont), complicationSubtitle(mi));
+            drawPackedWeatherDetail(dc, px, py, 126, complicationIcon(mi, icons[mi]), complicationText(mi, values[mi]), color, lowPower ? color : metricAccent(complicationIcon(mi, icons[mi])), metricFont(mi, uniformFont), complicationSubtitle(mi));
         }
     }
 
