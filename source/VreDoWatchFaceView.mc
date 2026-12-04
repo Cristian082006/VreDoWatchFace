@@ -14,7 +14,7 @@ using Toybox.WatchUi;
 using Toybox.Weather;
 
 class VreDoWatchFaceView extends WatchUi.WatchFace {
-    const APP_VERSION = "v1.7.1";
+    const APP_VERSION = "v1.7.2";
     var mEditMode = false;
     var mLowPower = false;
     var mValueFont = null;
@@ -529,7 +529,8 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             }
             // Slot untouched in the Data menu: fall back to the app's own setting.
         }
-        var selected = settingNumber(keys[i], i + 1);
+        var defaults = [1, 2, 4, 5, 6, 3];
+        var selected = settingNumber(keys[i], defaults[i]);
         if (selected == 0) { return -1; }
         var metricIndex = selected - 1;
         if (metricIndex < 0) { metricIndex = i; }
@@ -554,7 +555,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
 
     function topComplicationTexts(values) {
         var keys = ["top1", "top2", "top3", "top4"];
-        var defaults = [8, 9, 10, 11];
+        var defaults = [8, 34, 10, 11];
         var texts = [];
         for (var i = 0; i < 4; i += 1) {
             var cmi = configuredTopMetricIndex(i);
@@ -876,7 +877,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
 
     function drawWeatherDetails(dc, weather, lowPower, color, values, icons, uniformFont) {
         var keys = ["top1", "top2", "top3", "top4"];
-        var defaults = [8, 9, 10, 11];
+        var defaults = [8, 34, 10, 11];
         var positions = [[142, 166], [312, 166], [142, 200], [312, 200]];
         for (var i = 0; i < 4; i += 1) {
             var px = positions[i][0];
