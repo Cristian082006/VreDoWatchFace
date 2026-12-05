@@ -14,7 +14,7 @@ using Toybox.WatchUi;
 using Toybox.Weather;
 
 class VreDoWatchFaceView extends WatchUi.WatchFace {
-    const APP_VERSION = "v1.7.4";
+    const APP_VERSION = "v1.7.5";
     var mEditMode = false;
     var mLowPower = false;
     var mValueFont = null;
@@ -317,11 +317,11 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     }
 
     function precipIconKind(label) {
-        if (label == "Rain") { return 8; }
-        if (label == "Snow") { return 9; }
-        if (label == "Sleet") { return 10; }
-        if (label == "Hail") { return 11; }
-        if (label == "FrzRain") { return 12; }
+        if (label != null && label.equals("Rain")) { return 8; }
+        if (label != null && label.equals("Snow")) { return 9; }
+        if (label != null && label.equals("Sleet")) { return 10; }
+        if (label != null && label.equals("Hail")) { return 11; }
+        if (label != null && label.equals("FrzRain")) { return 12; }
         return -1;
     }
 
@@ -344,7 +344,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
 
     function complicationText(metricIndex, text) {
         // "None"/"--" precip: show only the plain cloud icon, no text.
-        if (metricIndex == 33 && (mPrecipLabel == "None" || mPrecipLabel == "--")) { return ""; }
+        if (metricIndex == 33 && (mPrecipLabel != null && (mPrecipLabel.equals("None") || mPrecipLabel.equals("--")))) { return ""; }
         return text;
     }
 
@@ -596,7 +596,8 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             var row = i < 3 ? 0 : 1;
             var center = centers[i % 3];
             var y = row == 0 ? 257 : 304;
-            drawPackedMetricWithFont(dc, center, y + 22, slotWidths[i % 3], complicationIcon(metricIndex, icons[metricIndex]), complicationText(metricIndex, values[metricIndex]), color, lowPower ? color : metricAccent(complicationIcon(metricIndex, icons[metricIndex])), metricFont(metricIndex, uniformFont), complicationSubtitle(metricIndex));
+            var bnds = centers[i % 3] < 181 ? [4, 181] : (centers[i % 3] < 272 ? [181, 272] : [272, 450]);
+            drawPackedMetricWithFont(dc, center, y + 22, slotWidths[i % 3], complicationIcon(metricIndex, icons[metricIndex]), complicationText(metricIndex, values[metricIndex]), color, lowPower ? color : metricAccent(complicationIcon(metricIndex, icons[metricIndex])), metricFont(metricIndex, uniformFont), complicationSubtitle(metricIndex), bnds);
         }
         drawSelectedComplicationOutline(dc);
     }
@@ -720,8 +721,9 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             // VO2max run and bike have different values: take the complication's own value.
             var text = complicationText(metricIndex, values[metricIndex]);
             if (metricIndex == 32 && data.value != null) { text = data.value.toString(); }
+            var bnds = centerX < 181 ? [4, 181] : (centerX < 272 ? [181, 272] : [272, 450]);
             drawPackedMetricWithFont(dc, centerX, centerY, 86, complicationIcon(metricIndex, icons[metricIndex]), text, color,
-                lowPower ? color : metricAccent(complicationIcon(metricIndex, icons[metricIndex])), metricFont(metricIndex, uniformFont), complicationSubtitle(metricIndex));
+                lowPower ? color : metricAccent(complicationIcon(metricIndex, icons[metricIndex])), metricFont(metricIndex, uniformFont), complicationSubtitle(metricIndex), bnds);
             return;
         }
         var value = data.value;
@@ -903,7 +905,8 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             var mi = selected - 1;
             if (mi < 0 || mi >= values.size()) { continue; }
             var iconColor = lowPower ? color : metricAccent(icons[mi]);
-            drawPackedWeatherDetail(dc, px, py, 126, complicationIcon(mi, icons[mi]), complicationText(mi, values[mi]), color, lowPower ? color : metricAccent(complicationIcon(mi, icons[mi])), metricFont(mi, uniformFont), complicationSubtitle(mi));
+            var tb = px < 227 ? [4, 227] : [227, 450];
+            drawPackedWeatherDetail(dc, px, py, 126, complicationIcon(mi, icons[mi]), complicationText(mi, values[mi]), color, lowPower ? color : metricAccent(complicationIcon(mi, icons[mi])), metricFont(mi, uniformFont), complicationSubtitle(mi), tb);
         }
     }
 
@@ -933,13 +936,24 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         dc.drawText(cx, cy, font, valueText, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
-    function drawPackedWeatherDetail(dc, center, y, slotWidth, kind, text, color, iconColor, uniformFont, subtitle) {
+    // Keep an overlong complication inside its own lane: shift it right/left so it
+    // does not cross into the neighbouring slot (bounds = [minLeft, maxRight]).
+    function clampGroupLeft(center, groupWidth, bounds) {
+        var groupLeft = center - groupWidth / 2;
+        if (bounds != null) {
+            if (groupLeft + groupWidth > bounds[1]) { groupLeft = bounds[1] - groupWidth; }
+            if (groupLeft < bounds[0]) { groupLeft = bounds[0]; }
+        }
+        return groupLeft;
+    }
+
+    function drawPackedWeatherDetail(dc, center, y, slotWidth, kind, text, color, iconColor, uniformFont, subtitle, bounds) {
         var iconWidth = kind >= 0 ? 14 : 0;
         var gap = iconWidth > 0 ? 1 : 0;
         var selectedFont = uniformFont;
         var textWidth = dc.getTextWidthInPixels(text, selectedFont);
         var groupWidth = iconWidth + gap + textWidth;
-        var groupLeft = center - groupWidth / 2;
+        var groupLeft = clampGroupLeft(center, groupWidth, bounds);
         if (kind >= 0) { drawMetricIcon(dc, kind, groupLeft + iconWidth / 2, y, iconColor); }
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
         dc.drawText(groupLeft + iconWidth + gap, y, selectedFont, text, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
@@ -952,7 +966,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     function drawNextSunEvent(dc, weather, lowPower, color) {
         var solar = nextSunEvent(weather);
         var iconColor = lowPower ? color : 0xD6B641;
-        drawPackedMetricWithFont(dc, 227, 92, 256, solar[:sunrise] ? 2 : 3, solar[:time], color, iconColor, mValueFont, null);
+        drawPackedMetricWithFont(dc, 227, 92, 256, solar[:sunrise] ? 2 : 3, solar[:time], color, iconColor, mValueFont, null, null);
     }
 
     function drawWeatherCenter(dc, cx, cy, weather, lowPower, textColor, accent) {
@@ -1369,10 +1383,10 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     }
 
     function drawPackedMetric(dc, center, y, slotWidth, icon, text, color, accent) {
-        drawPackedMetricWithFont(dc, center, y, slotWidth, icon, text, color, accent, mValueFont, null);
+        drawPackedMetricWithFont(dc, center, y, slotWidth, icon, text, color, accent, mValueFont, null, null);
     }
 
-    function drawPackedMetricWithFont(dc, center, y, slotWidth, icon, text, color, accent, preferredFont, subtitle) {
+    function drawPackedMetricWithFont(dc, center, y, slotWidth, icon, text, color, accent, preferredFont, subtitle, bounds) {
         // Measure each changing value and fit it after the icon inside its own column.
         var iconWidth = icon >= 0 ? 14 : 0;
         var gap = iconWidth > 0 ? 1 : 0;
@@ -1380,7 +1394,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         var selectedFont = preferredFont;
         var textWidth = dc.getTextWidthInPixels(text, selectedFont);
         var groupWidth = iconWidth + gap + textWidth;
-        var groupLeft = center - groupWidth / 2;
+        var groupLeft = clampGroupLeft(center, groupWidth, bounds);
         var iconColor = accent == null ? color : accent;
         if (icon >= 0) { drawMetricIcon(dc, icon, groupLeft + iconWidth / 2, y, iconColor); }
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
