@@ -14,7 +14,7 @@ using Toybox.WatchUi;
 using Toybox.Weather;
 
 class VreDoWatchFaceView extends WatchUi.WatchFace {
-    const APP_VERSION = "v1.7.5";
+    const APP_VERSION = "v1.7.6";
     var mEditMode = false;
     var mLowPower = false;
     var mValueFont = null;
@@ -246,6 +246,8 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             c == Weather.CONDITION_SHOWERS || c == Weather.CONDITION_LIGHT_SHOWERS || c == Weather.CONDITION_HEAVY_SHOWERS ||
             c == Weather.CONDITION_SCATTERED_SHOWERS || c == Weather.CONDITION_CHANCE_OF_SHOWERS ||
             c == Weather.CONDITION_DRIZZLE || c == Weather.CONDITION_CLOUDY_CHANCE_OF_RAIN ||
+            c == Weather.CONDITION_THUNDERSTORMS || c == Weather.CONDITION_SCATTERED_THUNDERSTORMS ||
+            c == Weather.CONDITION_CHANCE_OF_THUNDERSTORMS ||
             c == Weather.CONDITION_UNKNOWN_PRECIPITATION) { return "Rain"; }
         if (c == Weather.CONDITION_SNOW || c == Weather.CONDITION_HEAVY_SNOW || c == Weather.CONDITION_LIGHT_SNOW ||
             c == Weather.CONDITION_FLURRIES || c == Weather.CONDITION_CHANCE_OF_SNOW ||
