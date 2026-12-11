@@ -14,7 +14,7 @@ using Toybox.WatchUi;
 using Toybox.Weather;
 
 class VreDoWatchFaceView extends WatchUi.WatchFace {
-    const APP_VERSION = "v1.7.6";
+    const APP_VERSION = "v1.7.7";
     var mEditMode = false;
     var mLowPower = false;
     var mValueFont = null;
@@ -34,7 +34,10 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     var mCurrentScale = null;
     var mWeatherCache = null;
     var mWeatherRefreshTimer = null;
+    var mHourlyForecast = null;
+    var mDailyForecast = null;
     var mPositionCache = null;
+    var mPositionRefreshTimer = null;
     var mPositionQuality = null;
     // Last confirmed place. The label only moves after a real (>3 km) move, so a
     // noisy indoor GPS fix cannot make it jump between neighbouring villages.
@@ -117,26 +120,77 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         drawAnalogFace(drawDc, cx, cy, clock, weather, mLowPower);
     }
 
-    // Garmin supplies a cached weather snapshot; reread it every five minutes when the
-    // watchface gets an update. The provider itself controls when that cache is refreshed.
+    // Garmin keeps the weather snapshot in its own cache; reading it is a cheap lookup,
+    // not a network call. Re-read it once a minute so a fresh observation (rain chance
+    // included) shows up on the next redraw instead of minutes later. When no snapshot
+    // arrived yet, retry soon instead of caching the empty result for a whole minute.
+    const WEATHER_REFRESH_MS = 60000;
+    const WEATHER_RETRY_MS = 5000;
+    const POSITION_REFRESH_MS = 300000;
     var mWeatherUpdateTime = null;
 
-    function getWeatherSnapshot() {
+    function refreshWeather() {
         var timer = System.getTimer();
-        if (mWeatherRefreshTimer == null || timer < mWeatherRefreshTimer || timer - mWeatherRefreshTimer >= 300000) {
-            mWeatherCache = Weather.getCurrentConditions();
-            mWeatherUpdateTime = Time.now();
+        if (mWeatherRefreshTimer != null && timer >= mWeatherRefreshTimer) {
+            var age = timer - mWeatherRefreshTimer;
+            var interval = mWeatherCache == null ? WEATHER_RETRY_MS : WEATHER_REFRESH_MS;
+            if (age < interval) { return; }
+        }
+        mWeatherCache = Weather.getCurrentConditions();
+        mHourlyForecast = Weather.getHourlyForecast();
+        mDailyForecast = Weather.getDailyForecast();
+        if (mWeatherCache != null) { mWeatherUpdateTime = Time.now(); }
+        if (mPositionRefreshTimer == null || timer < mPositionRefreshTimer || timer - mPositionRefreshTimer >= POSITION_REFRESH_MS) {
             var positionInfo = Position.getInfo();
             mPositionCache = positionInfo == null ? null : positionInfo.position;
             mPositionQuality = positionInfo == null ? null : positionInfo.accuracy;
-            mWeatherRefreshTimer = timer;
+            mPositionRefreshTimer = timer;
         }
+        mWeatherRefreshTimer = timer;
+    }
+
+    function getWeatherSnapshot() {
+        refreshWeather();
         return mWeatherCache;
     }
 
+    function hourlyForecast() {
+        refreshWeather();
+        return mHourlyForecast;
+    }
+
+    function dailyForecast() {
+        refreshWeather();
+        return mDailyForecast;
+    }
+
+    // Current conditions sometimes ship without a precipitation chance. Fall back to the
+    // nearest hourly entry, then to today's daily value, so the slot is not stuck at "--".
+    function rainChanceNow(current) {
+        var chance = current == null ? null : current.precipitationChance;
+        if (chance != null) { return chance; }
+        var now = Time.now();
+        var hours = hourlyForecast();
+        if (hours != null) {
+            for (var i = 0; i < hours.size(); i += 1) {
+                var hour = hours[i];
+                if (hour == null) { continue; }
+                if (hour.forecastTime != null && !hour.forecastTime.greaterThan(now)) { continue; }
+                if (hour.precipitationChance != null) { return hour.precipitationChance; }
+            }
+        }
+        var days = dailyForecast();
+        if (days != null && days.size() > 0 && days[0] != null) { return days[0].precipitationChance; }
+        return null;
+    }
+
     function weatherUpdateText() {
-        if (mWeatherUpdateTime == null) { return null; }
-        var i = Gregorian.info(mWeatherUpdateTime, Time.FORMAT_SHORT);
+        // Show when Garmin's observation was taken: that is what tells the wearer
+        // whether the numbers on screen are current.
+        var moment = mWeatherUpdateTime;
+        if (mWeatherCache != null && mWeatherCache.observationTime != null) { moment = mWeatherCache.observationTime; }
+        if (moment == null) { return null; }
+        var i = Gregorian.info(moment, Time.FORMAT_SHORT);
         return "upd " + i.hour.format("%02d") + ":" + i.min.format("%02d");
     }
 
@@ -271,7 +325,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             if (label != null) { return {:label => label, :when => "now"}; }
         }
         var now = Time.now();
-        var hourly = Weather.getHourlyForecast();
+        var hourly = hourlyForecast();
         if (hourly != null) {
             var horizon = now.add(new Time.Duration(2 * Gregorian.SECONDS_PER_DAY));
             for (var i = 0; i < hourly.size(); i += 1) {
@@ -293,7 +347,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
                 }
             }
         }
-        var daily = Weather.getDailyForecast();
+        var daily = dailyForecast();
         if (daily != null) {
             var dayHorizon = now.add(new Time.Duration(14 * Gregorian.SECONDS_PER_DAY));
             for (var d = 0; d < daily.size(); d += 1) {
@@ -409,7 +463,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         var stats = System.getSystemStats();
         var activeMinutes = monitor.activeMinutesWeek;
         var weeklyMinutes = (activeMinutes == null || activeMinutes.total == null) ? "--m" : activeMinutes.total.format("%d") + "m";
-        var forecast = Weather.getDailyForecast();
+        var forecast = dailyForecast();
         var low = forecast != null && forecast.size() > 0 && forecast[0] != null ? forecast[0].lowTemperature : null;
         var high = forecast != null && forecast.size() > 0 && forecast[0] != null ? forecast[0].highTemperature : null;
         var current = getWeatherSnapshot();
@@ -433,7 +487,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         var pressure = current == null ? null : current.pressure;
         var uv = current == null ? null : current.uvIndex;
         var cloud = current == null ? null : current.cloudCover;
-        var values = [grouped(monitor.steps), value(heartRate, "--") + "bpm", altitude == null ? "--" : altitude.format("%d") + "m", grouped(activeCalories(monitor.calories)), weeklyMinutes, (stats.battery == null ? "--" : stats.battery.format("%d")) + "%", value(useOwm() && owmTemp != null ? owmTemp.toNumber() : (current == null ? null : current.temperature), "--") + "°", value(low, "--") + "/" + value(high, "--") + "°", value(current == null ? null : current.precipitationChance, "--") + "%", wind == null ? "--km/h" : (wind * 3.6).format("%d") + "km/h", value(useOwm() && owmHum != null ? owmHum.toNumber() : (current == null ? null : current.relativeHumidity), "--") + "%", dayOfWeekText(), value(monitor.calories, "--") + "kcal", distanceText(monitor.distance), value(monitor.floorsClimbed, "--"), value(monitor.floorsClimbedGoal, "--"), (monitor.activeMinutesDay == null || monitor.activeMinutesDay.total == null) ? "--m" : monitor.activeMinutesDay.total.format("%d") + "m", "--", value(monitor.respirationRate, "--") + "br", value(monitor.stressScore, "--"), recoveryText(monitor.timeToRecovery), value(current == null ? null : current.feelsLikeTemperature, "--") + "°", value(current == null ? null : current.dewPoint, "--") + "°", value(uv, "--") + " UV", pressureWeatherSymbol() == null ? "--" : pressureWeatherSymbol(), value(cloud, "--") + "%", value(current == null ? null : current.windBearing, "--") + "°", value(monitor.stepGoal, "--"), value(monitor.floorsDescended, "--"), value(monitor.metersClimbed, "--") + "m",
+        var values = [grouped(monitor.steps), value(heartRate, "--") + "bpm", altitude == null ? "--" : altitude.format("%d") + "m", grouped(activeCalories(monitor.calories)), weeklyMinutes, (stats.battery == null ? "--" : stats.battery.format("%d")) + "%", value(useOwm() && owmTemp != null ? owmTemp.toNumber() : (current == null ? null : current.temperature), "--") + "°", value(low, "--") + "/" + value(high, "--") + "°", value(rainChanceNow(current), "--") + "%", wind == null ? "--km/h" : (wind * 3.6).format("%d") + "km/h", value(useOwm() && owmHum != null ? owmHum.toNumber() : (current == null ? null : current.relativeHumidity), "--") + "%", dayOfWeekText(), value(monitor.calories, "--") + "kcal", distanceText(monitor.distance), value(monitor.floorsClimbed, "--"), value(monitor.floorsClimbedGoal, "--"), (monitor.activeMinutesDay == null || monitor.activeMinutesDay.total == null) ? "--m" : monitor.activeMinutesDay.total.format("%d") + "m", "--", value(monitor.respirationRate, "--") + "br", value(monitor.stressScore, "--"), recoveryText(monitor.timeToRecovery), value(current == null ? null : current.feelsLikeTemperature, "--") + "°", value(current == null ? null : current.dewPoint, "--") + "°", value(uv, "--") + " UV", pressureWeatherSymbol() == null ? "--" : pressureWeatherSymbol(), value(cloud, "--") + "%", value(current == null ? null : current.windBearing, "--") + "°", value(monitor.stepGoal, "--"), value(monitor.floorsDescended, "--"), value(monitor.metersClimbed, "--") + "m",
             bodyBatteryText(),
             spo2Text(),
             vo2maxText(),
@@ -1337,7 +1391,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
 
         var low = weather == null ? null : weather.lowTemperature;
         var high = weather == null ? null : weather.highTemperature;
-        var days = Weather.getDailyForecast();
+        var days = dailyForecast();
         if (days != null && days.size() > 0 && days[0] != null) {
             if (low == null) { low = days[0].lowTemperature; }
             if (high == null) { high = days[0].highTemperature; }
@@ -1352,7 +1406,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         drawWindIcon(dc, 277, 143, windColor);
         drawText(dc, 332, 143, windText + "km/h", mSmallFont, detailColor);
 
-        var rain = weather == null ? null : weather.precipitationChance;
+        var rain = rainChanceNow(weather);
         var rainAt = nextRainTime(weather);
         drawDropIcon(dc, 177, 162, windColor);
         drawText(dc, 226, 162, value(rain, "--") + "%", mSmallFont, detailColor);
@@ -1990,7 +2044,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     function nextRainTime(weather) {
         var location = weather == null ? null : weather.observationLocationPosition;
         if (location == null) { return "--:--"; }
-        var hours = Weather.getHourlyForecast();
+        var hours = hourlyForecast();
         if (hours == null) { return "--:--"; }
         var now = Time.now();
         for (var i = 0; i < hours.size(); i += 1) {
