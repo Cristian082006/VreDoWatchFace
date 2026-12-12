@@ -15,7 +15,7 @@ using Toybox.WatchUi;
 using Toybox.Weather;
 
 class VreDoWatchFaceView extends WatchUi.WatchFace {
-    const APP_VERSION = "v1.7.12";
+    const APP_VERSION = "v1.7.13";
     var mEditMode = false;
     var mLowPower = false;
     var mValueFont = null;
@@ -533,7 +533,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
 
     function metricIcons() {
         // câte o iconiță unică per metrică (33 = dinamic 8-12/14, 32 = fără icon)
-        return [0, 1, 5, 4, 7, 6, 17, 18, 41, 19, 16, 13, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 2, 31, 3, 32, 33, 34, 35, 15, 36, -1, 14, 37, 38, 38, 33, 33, 33, 33, 28, 20, 21, 21, 39, 40];
+        return [0, 1, 5, 4, 7, 6, 17, 18, 41, 19, 16, 13, 20, 21, 22, 23, 43, 25, 26, 27, 44, 29, 30, 51, 31, 50, 32, 33, 34, 35, 15, 36, -1, 14, 37, 46, 38, 52, 53, 54, 55, 45, 49, 47, 48, 39, 40];
     }
 
     function buildMetricValues() {
@@ -1013,6 +1013,16 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         if (icon == 39) { return 0x9AD5F5; }
         if (icon == 40) { return 0x5FD3C8; }
         if (icon == 41) { return 0x6FB7E8; }
+        if (icon == 42) { return 0x8FB8FF; }
+        if (icon == 43 || icon == 44) { return 0xF0C45A; }
+        if (icon == 45) { return 0xA9A6FF; }
+        if (icon == 46) { return 0xE3B0FF; }
+        if (icon == 47) { return 0xFF9E6E; }
+        if (icon == 48) { return 0x9BE07A; }
+        if (icon == 49) { return 0xD9C46A; }
+        if (icon == 50) { return 0xAFC4D4; }
+        if (icon == 51) { return 0xFFCF5C; }
+        if (icon >= 52 && icon <= 55) { return 0xFF8F7A; }
         if (icon >= 8 && icon <= 12) { return 0x6FB7E8; }
         return 0xD6B641;
     }
@@ -1042,11 +1052,17 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         var rightLimit = 448;
         if (rightLeft > rightLimit - 96) { rightLeft = rightLimit - 96; }
         var rightCenter = Math.round((rightLeft + rightLimit) / 2);
+        // Mirror the left column about the centre of the dial so both sides keep the same
+        // margins, and give it the mirrored band to grow into.
+        var leftLimit = 454 - rightLeft;
+        if (leftLimit > 227) { leftLimit = 227; }
+        var leftCenter = 454 - rightCenter;
+        if (leftCenter < 70) { leftCenter = 70; }
         for (var i = 0; i < 4; i += 1) {
             var px = positions[i][0];
             var py = positions[i][1];
             var rightColumn = px == 0;
-            var center = rightColumn ? rightCenter : px;
+            var center = rightColumn ? rightCenter : leftCenter;
             // Same precedence as the bottom slots: a valid Data-menu selection wins;
             // an untouched (Invalid) slot falls back to the app setting.
             var cmi = configuredTopMetricIndex(i);
@@ -1064,11 +1080,14 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             var icon = complicationIcon(mi, icons[mi]);
             var text = complicationText(mi, values[mi]);
             var slotFont = metricFont(mi, uniformFont);
-            var tb = [4, 227];
+            var tb = [6, leftLimit];
             if (rightColumn) {
                 tb = [rightLeft, rightLimit];
                 var iconWidth = icon >= 0 ? 15 : 0;
                 slotFont = fitTextFont(dc, text, rightLimit - rightLeft - iconWidth, slotFont);
+            } else {
+                var leftIconWidth = icon >= 0 ? 15 : 0;
+                slotFont = fitTextFont(dc, text, leftLimit - 6 - leftIconWidth, slotFont);
             }
             drawPackedWeatherDetail(dc, center, py, 126, icon, text, color, lowPower ? color : metricAccent(icon), slotFont, complicationSubtitle(mi), tb);
         }
@@ -1613,6 +1632,17 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         else if (icon == 39) { drawSkiIcon(dc, iconX, iconY, iconColor); }
         else if (icon == 40) { drawSwimIcon(dc, iconX, iconY, iconColor); }
         else if (icon == 41) { drawUmbrellaIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 42) { drawGlobeIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 43) { drawStopwatchIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 44) { drawHourglassIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 45) { drawMoonStarIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 46) { drawEventIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 47) { drawRunnerIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 48) { drawBikeIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 49) { drawTrainingStatusIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 50) { drawCloudIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 51) { drawSunRaysIcon(dc, iconX, iconY, iconColor); }
+        else if (icon >= 52 && icon <= 55) { drawRaceBadgeIcon(dc, iconX, iconY, iconColor, icon); }
     }
 
     function drawThermoIcon(dc, x, y, color) {
@@ -1800,6 +1830,128 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         dc.setColor(color, color);
         dc.fillCircle(x, y + 5, 2.5);
         dc.fillCircle(x, y - 9, 2);
+    }
+
+    // Globe: UTC time, distinct from the local-time clock.
+    function drawGlobeIcon(dc, x, y, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawCircle(x, y, 10);
+        dc.drawLine(x - 10, y, x + 10, y);
+        dc.drawCircle(x, y, 10);
+        dc.drawLine(x - 6, y - 7, x - 6, y + 7);
+        dc.drawLine(x + 6, y - 7, x + 6, y + 7);
+    }
+
+    // Stopwatch: active minutes today, distinct from the plain clock.
+    function drawStopwatchIcon(dc, x, y, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawCircle(x, y + 1, 9);
+        dc.drawLine(x - 4, y - 10, x + 4, y - 10);
+        dc.drawLine(x, y - 10, x, y - 8);
+        dc.drawLine(x, y + 1, x, y - 4);
+        dc.drawLine(x, y + 1, x + 4, y + 4);
+    }
+
+    // Hourglass: time left to recover.
+    function drawHourglassIcon(dc, x, y, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(x - 8, y - 10, x + 8, y - 10);
+        dc.drawLine(x - 8, y + 10, x + 8, y + 10);
+        dc.drawLine(x - 8, y - 10, x + 8, y + 10);
+        dc.drawLine(x + 8, y - 10, x - 8, y + 10);
+        dc.setColor(color, color);
+        dc.fillPolygon([[x - 3, y + 3], [x + 3, y + 3], [x, y + 8]]);
+    }
+
+    // Crescent moon with a star: sleep score, while recovery keeps its own shape.
+    function drawMoonStarIcon(dc, x, y, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawArc(x - 2, y + 1, 9, Graphics.ARC_CLOCKWISE, 60, 300);
+        dc.drawArc(x + 4, y + 1, 7, Graphics.ARC_COUNTER_CLOCKWISE, 60, 300);
+        dc.setColor(color, color);
+        dc.fillPolygon([[x + 7, y - 9], [x + 8, y - 6], [x + 11, y - 5], [x + 8, y - 4],
+                        [x + 7, y - 1], [x + 6, y - 4], [x + 3, y - 5], [x + 6, y - 6]]);
+    }
+
+    // Calendar with a small clock: the next event, distinct from the notifications bell.
+    function drawEventIcon(dc, x, y, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawRoundedRectangle(x - 11, y - 10, 16, 15, 3);
+        dc.drawLine(x - 10, y - 5, x + 4, y - 5);
+        dc.drawLine(x - 6, y - 12, x - 6, y - 8);
+        dc.drawCircle(x + 6, y + 5, 5);
+        dc.drawLine(x + 6, y + 5, x + 6, y + 1);
+        dc.drawLine(x + 6, y + 5, x + 9, y + 7);
+    }
+
+    // Running figure: weekly run, distinct from the plain distance route.
+    function drawRunnerIcon(dc, x, y, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawCircle(x - 2, y - 9, 2.5);
+        dc.drawLine(x - 2, y - 6, x, y);
+        dc.drawLine(x, y, x - 6, y + 9);
+        dc.drawLine(x, y, x + 6, y + 5);
+        dc.drawLine(x + 6, y + 5, x + 7, y + 10);
+        dc.drawLine(x - 2, y - 4, x + 5, y - 1);
+        dc.drawLine(x - 2, y - 4, x - 8, y - 6);
+    }
+
+    // Bicycle: weekly bike, distinct from the plain distance route.
+    function drawBikeIcon(dc, x, y, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawCircle(x - 7, y + 5, 4);
+        dc.drawCircle(x + 7, y + 5, 4);
+        dc.drawLine(x - 7, y + 5, x - 2, y - 4);
+        dc.drawLine(x - 2, y - 4, x + 4, y - 4);
+        dc.drawLine(x + 4, y - 4, x + 7, y + 5);
+        dc.drawLine(x - 2, y - 4, x + 1, y + 5);
+        dc.drawLine(x + 1, y + 5, x - 7, y + 5);
+        dc.drawLine(x + 4, y - 4, x + 7, y - 8);
+        dc.drawLine(x + 5, y - 8, x + 10, y - 8);
+    }
+
+    // Three rising bars with an arrow: training status.
+    function drawTrainingStatusIcon(dc, x, y, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(x - 10, y + 10, x - 10, y + 2);
+        dc.drawLine(x - 4, y + 10, x - 4, y - 2);
+        dc.drawLine(x + 2, y + 10, x + 2, y - 7);
+        dc.drawLine(x - 2, y + 1, x + 8, y - 9);
+        dc.drawLine(x + 8, y - 9, x + 3, y - 9);
+        dc.drawLine(x + 8, y - 9, x + 8, y - 4);
+    }
+
+    // Plain cloud without precipitation: cloud cover.
+    function drawCloudIcon(dc, x, y, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawArc(x, y - 3, 7, Graphics.ARC_CLOCKWISE, 180, 360);
+        dc.drawLine(x - 7, y + 4, x + 7, y + 4);
+        dc.drawArc(x - 7, y + 4, 4, Graphics.ARC_CLOCKWISE, 90, 180);
+        dc.drawArc(x + 7, y + 4, 4, Graphics.ARC_CLOCKWISE, 0, 90);
+    }
+
+    // Sun with rays: UV index, distinct from the sunrise/sunset arcs.
+    function drawSunRaysIcon(dc, x, y, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawCircle(x, y, 5);
+        dc.drawLine(x, y - 12, x, y - 7);
+        dc.drawLine(x, y + 7, x, y + 12);
+        dc.drawLine(x - 12, y, x - 7, y);
+        dc.drawLine(x + 7, y, x + 12, y);
+        dc.drawLine(x - 9, y - 9, x - 5, y - 5);
+        dc.drawLine(x + 5, y - 5, x + 9, y - 9);
+        dc.drawLine(x - 9, y + 9, x - 5, y + 5);
+        dc.drawLine(x + 5, y + 5, x + 9, y + 9);
+    }
+
+    // Race distance badge: the km figure inside a rounded plate (52=5K, 53=10K, 54=21K, 55=42K).
+    function drawRaceBadgeIcon(dc, x, y, color, kind) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawRoundedRectangle(x - 11, y - 9, 22, 18, 4);
+        dc.setColor(color, color);
+        var label = kind == 52 ? "5" : (kind == 53 ? "10" : (kind == 54 ? "21" : "42"));
+        dc.drawText(x, y + 1, Graphics.FONT_XTINY, label,
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     // Umbrella: reads as "chance of rain" next to the percentage, unlike the plain cloud the
