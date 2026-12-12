@@ -15,7 +15,7 @@ using Toybox.WatchUi;
 using Toybox.Weather;
 
 class VreDoWatchFaceView extends WatchUi.WatchFace {
-    const APP_VERSION = "v1.7.9";
+    const APP_VERSION = "v1.7.10";
     var mEditMode = false;
     var mLowPower = false;
     var mValueFont = null;
@@ -38,6 +38,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     var mHourlyForecast = null;
     var mSportTotals = null;
     var mSportTotalsTimer = null;
+    var mSportTotalsDay = null;
     var mDailyForecast = null;
     var mPositionCache = null;
     var mPositionRefreshTimer = null;
@@ -169,13 +170,21 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
 
     // Connect IQ has no "totals" API and no per-sport distance field, but the watch keeps a
     // history of the activities it recorded and UserProfile hands it to any app, watch faces
-    // included. Sum it locally, once every five minutes, for the sports of the two slots.
+    // included. Sum today's ones locally, once every five minutes, for the two slots.
     const SPORT_TOTALS_MS = 300000;
 
+    // Midnight of the current local day: only activities started since then count.
+    function startOfToday() {
+        var today = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
+        return Gregorian.moment({:year => today.year, :month => today.month, :day => today.day,
+            :hour => 0, :minute => 0, :second => 0});
+    }
+
     function sportDistanceTotals() {
+        var dayStart = startOfToday().value();
         var timer = System.getTimer();
-        if (mSportTotals != null && mSportTotalsTimer != null && timer >= mSportTotalsTimer &&
-            timer - mSportTotalsTimer < SPORT_TOTALS_MS) {
+        if (mSportTotals != null && mSportTotalsTimer != null && mSportTotalsDay == dayStart &&
+            timer >= mSportTotalsTimer && timer - mSportTotalsTimer < SPORT_TOTALS_MS) {
             return mSportTotals;
         }
         var ski = null;
@@ -186,8 +195,9 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             var guard = 0;
             while (activity != null && guard < 500) {
                 guard += 1;
+                var started = activity.startTime;
                 var meters = activity.distance;
-                if (meters != null && meters > 0) {
+                if (started != null && started.value() >= dayStart && meters != null && meters > 0) {
                     var sport = activity.type;
                     if (sport == Activity.SPORT_SWIMMING) {
                         swim = (swim == null ? 0 : swim) + meters;
@@ -200,6 +210,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         } catch (e) {
         }
         mSportTotals = {:ski => ski, :swim => swim};
+        mSportTotalsDay = dayStart;
         mSportTotalsTimer = timer;
         return mSportTotals;
     }
