@@ -15,7 +15,7 @@ using Toybox.WatchUi;
 using Toybox.Weather;
 
 class VreDoWatchFaceView extends WatchUi.WatchFace {
-    const APP_VERSION = "v1.7.11";
+    const APP_VERSION = "v1.7.12";
     var mEditMode = false;
     var mLowPower = false;
     var mValueFont = null;
@@ -533,7 +533,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
 
     function metricIcons() {
         // câte o iconiță unică per metrică (33 = dinamic 8-12/14, 32 = fără icon)
-        return [0, 1, 5, 4, 7, 6, 17, 18, 14, 19, 16, 13, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 2, 31, 3, 32, 33, 34, 35, 15, 36, -1, 14, 37, 38, 38, 33, 33, 33, 33, 28, 20, 21, 21, 39, 40];
+        return [0, 1, 5, 4, 7, 6, 17, 18, 41, 19, 16, 13, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 2, 31, 3, 32, 33, 34, 35, 15, 36, -1, 14, 37, 38, 38, 33, 33, 33, 33, 28, 20, 21, 21, 39, 40];
     }
 
     function buildMetricValues() {
@@ -1012,6 +1012,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         if (icon == 6) { return 0x70D9A0; }
         if (icon == 39) { return 0x9AD5F5; }
         if (icon == 40) { return 0x5FD3C8; }
+        if (icon == 41) { return 0x6FB7E8; }
         if (icon >= 8 && icon <= 12) { return 0x6FB7E8; }
         return 0xD6B641;
     }
@@ -1611,6 +1612,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         else if (icon == 38) { drawBellIcon(dc, iconX, iconY, iconColor); }
         else if (icon == 39) { drawSkiIcon(dc, iconX, iconY, iconColor); }
         else if (icon == 40) { drawSwimIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 41) { drawUmbrellaIcon(dc, iconX, iconY, iconColor); }
     }
 
     function drawThermoIcon(dc, x, y, color) {
@@ -1798,6 +1800,17 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         dc.setColor(color, color);
         dc.fillCircle(x, y + 5, 2.5);
         dc.fillCircle(x, y - 9, 2);
+    }
+
+    // Umbrella: reads as "chance of rain" next to the percentage, unlike the plain cloud the
+    // slot used to share with the "no precipitation" state.
+    function drawUmbrellaIcon(dc, x, y, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawArc(x, y - 2, 9, Graphics.ARC_CLOCKWISE, 180, 360);
+        dc.drawLine(x - 9, y - 2, x + 9, y - 2);
+        dc.drawLine(x, y - 2, x, y + 7);
+        dc.drawLine(x, y + 7, x - 3, y + 7);
+        dc.drawLine(x - 3, y + 7, x - 3, y + 4);
     }
 
     // Skier on a ski with a pole, for the skiing distance slot.
