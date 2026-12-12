@@ -197,11 +197,11 @@ class VreDoComplicationDelegate extends WatchUi.MenuInputDelegate {
 
 class VreDoSettingsData {
     static function options() {
-        return ["None", "Steps", "Heart rate", "Elevation", "Active calories", "Active minutes week", "Battery", "Temperature", "Low/High", "Rain chance", "Wind", "Humidity", "Day of week", "Total calories", "Distance", "Floors climbed", "Floors goal", "Active minutes today", "Move bar", "Respiration", "Stress", "Recovery", "Feels like", "Dew point", "UV index", "Pressure", "Cloud cover", "Wind direction", "Step goal", "Floors descended", "Meters climbed", "Body Battery", "SpO2", "VO2 Max", "Precip forecast", "Week number", "Next event", "Notifications", "5K time", "10K time", "Half marathon", "Marathon", "Sleep score", "Training status", "Weekly run", "Weekly bike"];
+        return ["None", "Steps", "Heart rate", "Elevation", "Active calories", "Active minutes week", "Battery", "Temperature", "Low/High", "Rain chance", "Wind", "Humidity", "Day of week", "Total calories", "Distance", "Floors climbed", "Floors goal", "Active minutes today", "Move bar", "Respiration", "Stress", "Recovery", "Feels like", "Dew point", "UV index", "Pressure", "Cloud cover", "Wind direction", "Step goal", "Floors descended", "Meters climbed", "Body Battery", "SpO2", "VO2 Max", "Precip forecast", "Week number", "Next event", "Notifications", "5K time", "10K time", "Half marathon", "Marathon", "Sleep score", "Training status", "Weekly run", "Weekly bike", "Ski distance", "Swim distance"];
     }
 
     static function optionIdentifiers() {
-        return [:option0, :option1, :option2, :option3, :option4, :option5, :option6, :option7, :option8, :option9, :option10, :option11, :option12, :option13, :option14, :option15, :option16, :option17, :option18, :option19, :option20, :option21, :option22, :option23, :option24, :option25, :option26, :option27, :option28, :option29, :option30, :option31, :option32, :option33, :option34, :option35, :option36, :option37, :option38, :option39, :option40, :option41, :option42, :option43, :option44, :option45];
+        return [:option0, :option1, :option2, :option3, :option4, :option5, :option6, :option7, :option8, :option9, :option10, :option11, :option12, :option13, :option14, :option15, :option16, :option17, :option18, :option19, :option20, :option21, :option22, :option23, :option24, :option25, :option26, :option27, :option28, :option29, :option30, :option31, :option32, :option33, :option34, :option35, :option36, :option37, :option38, :option39, :option40, :option41, :option42, :option43, :option44, :option45, :option46, :option47];
     }
 
     static function optionIdentifier(index) { return optionIdentifiers()[index]; }

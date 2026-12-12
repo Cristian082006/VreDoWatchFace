@@ -14,7 +14,7 @@ using Toybox.WatchUi;
 using Toybox.Weather;
 
 class VreDoWatchFaceView extends WatchUi.WatchFace {
-    const APP_VERSION = "v1.7.7";
+    const APP_VERSION = "v1.7.8";
     var mEditMode = false;
     var mLowPower = false;
     var mValueFont = null;
@@ -164,24 +164,42 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         return mDailyForecast;
     }
 
-    // Current conditions sometimes ship without a precipitation chance. Fall back to the
-    // nearest hourly entry, then to today's daily value, so the slot is not stuck at "--".
+    // Current conditions often ship without a precipitation chance on real devices, so keep
+    // looking: the next hourly entry that has one, then any hourly entry (a forecast whose
+    // timestamps are all in the past still carries a usable chance), then the daily values.
     function rainChanceNow(current) {
         var chance = current == null ? null : current.precipitationChance;
         if (chance != null) { return chance; }
         var now = Time.now();
         var hours = hourlyForecast();
         if (hours != null) {
-            for (var i = 0; i < hours.size(); i += 1) {
-                var hour = hours[i];
-                if (hour == null) { continue; }
-                if (hour.forecastTime != null && !hour.forecastTime.greaterThan(now)) { continue; }
-                if (hour.precipitationChance != null) { return hour.precipitationChance; }
+            for (var pass = 0; pass < 2; pass += 1) {
+                for (var i = 0; i < hours.size(); i += 1) {
+                    var hour = hours[i];
+                    if (hour == null || hour.precipitationChance == null) { continue; }
+                    if (pass == 0 && hour.forecastTime != null && !hour.forecastTime.greaterThan(now)) { continue; }
+                    return hour.precipitationChance;
+                }
             }
         }
         var days = dailyForecast();
-        if (days != null && days.size() > 0 && days[0] != null) { return days[0].precipitationChance; }
+        if (days != null) {
+            for (var d = 0; d < days.size(); d += 1) {
+                if (days[d] != null && days[d].precipitationChance != null) { return days[d].precipitationChance; }
+            }
+        }
         return null;
+    }
+
+    // Rain chance for the slot. When Garmin sends no percentage at all but does send the
+    // conditions, show what the sky is doing instead of a bare "--".
+    function rainChanceText(current) {
+        var chance = rainChanceNow(current);
+        if (chance != null) { return chance.format("%d") + "%"; }
+        if (current == null) { return "--%"; }
+        var label = current.condition == null ? null : precipConditionLabel(current.condition);
+        if (label != null) { return label; }
+        return "Dry";
     }
 
     function weatherUpdateText() {
@@ -450,7 +468,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
 
     function metricIcons() {
         // câte o iconiță unică per metrică (33 = dinamic 8-12/14, 32 = fără icon)
-        return [0, 1, 5, 4, 7, 6, 17, 18, 14, 19, 16, 13, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 2, 31, 3, 32, 33, 34, 35, 15, 36, -1, 14, 37, 38, 38, 33, 33, 33, 33, 28, 20, 21, 21];
+        return [0, 1, 5, 4, 7, 6, 17, 18, 14, 19, 16, 13, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 2, 31, 3, 32, 33, 34, 35, 15, 36, -1, 14, 37, 38, 38, 33, 33, 33, 33, 28, 20, 21, 21, 39, 40];
     }
 
     function buildMetricValues() {
@@ -487,7 +505,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         var pressure = current == null ? null : current.pressure;
         var uv = current == null ? null : current.uvIndex;
         var cloud = current == null ? null : current.cloudCover;
-        var values = [grouped(monitor.steps), value(heartRate, "--") + "bpm", altitude == null ? "--" : altitude.format("%d") + "m", grouped(activeCalories(monitor.calories)), weeklyMinutes, (stats.battery == null ? "--" : stats.battery.format("%d")) + "%", value(useOwm() && owmTemp != null ? owmTemp.toNumber() : (current == null ? null : current.temperature), "--") + "°", value(low, "--") + "/" + value(high, "--") + "°", value(rainChanceNow(current), "--") + "%", wind == null ? "--km/h" : (wind * 3.6).format("%d") + "km/h", value(useOwm() && owmHum != null ? owmHum.toNumber() : (current == null ? null : current.relativeHumidity), "--") + "%", dayOfWeekText(), value(monitor.calories, "--") + "kcal", distanceText(monitor.distance), value(monitor.floorsClimbed, "--"), value(monitor.floorsClimbedGoal, "--"), (monitor.activeMinutesDay == null || monitor.activeMinutesDay.total == null) ? "--m" : monitor.activeMinutesDay.total.format("%d") + "m", "--", value(monitor.respirationRate, "--") + "br", value(monitor.stressScore, "--"), recoveryText(monitor.timeToRecovery), value(current == null ? null : current.feelsLikeTemperature, "--") + "°", value(current == null ? null : current.dewPoint, "--") + "°", value(uv, "--") + " UV", pressureWeatherSymbol() == null ? "--" : pressureWeatherSymbol(), value(cloud, "--") + "%", value(current == null ? null : current.windBearing, "--") + "°", value(monitor.stepGoal, "--"), value(monitor.floorsDescended, "--"), value(monitor.metersClimbed, "--") + "m",
+        var values = [grouped(monitor.steps), value(heartRate, "--") + "bpm", altitude == null ? "--" : altitude.format("%d") + "m", grouped(activeCalories(monitor.calories)), weeklyMinutes, (stats.battery == null ? "--" : stats.battery.format("%d")) + "%", value(useOwm() && owmTemp != null ? owmTemp.toNumber() : (current == null ? null : current.temperature), "--") + "°", value(low, "--") + "/" + value(high, "--") + "°", rainChanceText(current), wind == null ? "--km/h" : (wind * 3.6).format("%d") + "km/h", value(useOwm() && owmHum != null ? owmHum.toNumber() : (current == null ? null : current.relativeHumidity), "--") + "%", dayOfWeekText(), value(monitor.calories, "--") + "kcal", distanceText(monitor.distance), value(monitor.floorsClimbed, "--"), value(monitor.floorsClimbedGoal, "--"), (monitor.activeMinutesDay == null || monitor.activeMinutesDay.total == null) ? "--m" : monitor.activeMinutesDay.total.format("%d") + "m", "--", value(monitor.respirationRate, "--") + "br", value(monitor.stressScore, "--"), recoveryText(monitor.timeToRecovery), value(current == null ? null : current.feelsLikeTemperature, "--") + "°", value(current == null ? null : current.dewPoint, "--") + "°", value(uv, "--") + " UV", pressureWeatherSymbol() == null ? "--" : pressureWeatherSymbol(), value(cloud, "--") + "%", value(current == null ? null : current.windBearing, "--") + "°", value(monitor.stepGoal, "--"), value(monitor.floorsDescended, "--"), value(monitor.metersClimbed, "--") + "m",
             bodyBatteryText(),
             spo2Text(),
             vo2maxText(),
@@ -502,7 +520,11 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             genericComplicationText(Complications.COMPLICATION_TYPE_SLEEP_SCORE),
             genericComplicationText(Complications.COMPLICATION_TYPE_TRAINING_STATUS).toLower(),
             weeklyDistanceText(Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE),
-            weeklyDistanceText(Complications.COMPLICATION_TYPE_WEEKLY_BIKE_DISTANCE)];
+            weeklyDistanceText(Complications.COMPLICATION_TYPE_WEEKLY_BIKE_DISTANCE),
+            // No Connect IQ API exposes per-sport totals, so the ski and swim slots show the
+            // day's distance and are told apart by their icons.
+            distanceText(monitor.distance),
+            distanceText(monitor.distance)];
         return values;
     }
 
@@ -924,6 +946,8 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         if (icon == 1) { return 0xFF6E73; }
         if (icon == 5) { return 0xA8DDEB; }
         if (icon == 6) { return 0x70D9A0; }
+        if (icon == 39) { return 0x9AD5F5; }
+        if (icon == 40) { return 0x5FD3C8; }
         if (icon >= 8 && icon <= 12) { return 0x6FB7E8; }
         return 0xD6B641;
     }
@@ -1406,10 +1430,10 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         drawWindIcon(dc, 277, 143, windColor);
         drawText(dc, 332, 143, windText + "km/h", mSmallFont, detailColor);
 
-        var rain = rainChanceNow(weather);
+        var rain = rainChanceText(weather);
         var rainAt = nextRainTime(weather);
         drawDropIcon(dc, 177, 162, windColor);
-        drawText(dc, 226, 162, value(rain, "--") + "%", mSmallFont, detailColor);
+        drawText(dc, 226, 162, rain, mSmallFont, detailColor);
         drawDropIcon(dc, 277, 162, windColor);
         drawText(dc, 332, 162, rainAt, mSmallFont, detailColor);
     }
@@ -1497,6 +1521,8 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         else if (icon == 36) { drawO2Icon(dc, iconX, iconY, iconColor); }
         else if (icon == 37) { drawWeekIcon(dc, iconX, iconY, iconColor); }
         else if (icon == 38) { drawBellIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 39) { drawSkiIcon(dc, iconX, iconY, iconColor); }
+        else if (icon == 40) { drawSwimIcon(dc, iconX, iconY, iconColor); }
     }
 
     function drawThermoIcon(dc, x, y, color) {
@@ -1684,6 +1710,40 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         dc.setColor(color, color);
         dc.fillCircle(x, y + 5, 2.5);
         dc.fillCircle(x, y - 9, 2);
+    }
+
+    // Skier on a ski with a pole, for the skiing distance slot.
+    function drawSkiIcon(dc, x, y, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        // Ski under the feet, tip turned up at the leading end.
+        dc.drawLine(x - 9, y + 8, x + 6, y + 8);
+        dc.drawLine(x + 6, y + 8, x + 10, y + 5);
+        // Body leaning forward, pole trailing behind.
+        drawThickLine(dc, x + 1, y + 7, x - 2, y - 2, 2);
+        dc.drawLine(x - 6, y + 7, x - 9, y - 2);
+        dc.setColor(color, color);
+        dc.fillCircle(x - 3, y - 5, 2.5);
+    }
+
+    // Swimmer with a forward arm above the water, for the swimming distance slot.
+    function drawSwimIcon(dc, x, y, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        drawThickLine(dc, x - 8, y - 6, x + 1, y - 3, 2);
+        dc.setColor(color, color);
+        dc.fillCircle(x + 6, y - 6, 3);
+        drawWaveIcon(dc, x - 9, y + 4, color);
+        drawWaveIcon(dc, x - 9, y + 9, color);
+    }
+
+    // A single wave crest: four short strokes rising and falling.
+    function drawWaveIcon(dc, x, y, color) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        var step = 4.5;
+        for (var i = 0; i < 4; i += 1) {
+            var x0 = x + i * step;
+            dc.drawLine(x0, y, x0 + step / 2, y - 2);
+            dc.drawLine(x0 + step / 2, y - 2, x0 + step, y);
+        }
     }
 
     function drawPrecipIcon(dc, x, y, kind, color) {
