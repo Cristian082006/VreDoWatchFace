@@ -20,6 +20,7 @@ Developer key (persistent): `~/.garmin-keys/vredo_key.der` (+ `.pem`). NEVER reg
 
 ## Features (all implemented & tested)
 - 2 styles: Analog / Digital (`resources/configs/watchface.xml` styles; property `showDigitalTime`).
+- Top slots: the left column sits at x=142; the right column is placed dynamically after the temperature/"upd" block (`mCenterTextRight` set in `drawWeatherCenter`) and centred in the remaining width, with the font shrunk to fit, so long values never run into that text or off the dial.
 - 10 complication slots (6 bottom + 4 top), editable on-watch (Data menu = native types from watchface.xml; tap a slot = custom 48-option menu in VreDoWatchFaceApp.mc) AND in Connect IQ phone settings (`resources/settings/settings.xml`, 10 lists, values 0–47). Lists are kept in sync (watch menu = settings.xml entries).
 - 48 metrics with unique icons (kinds 0–40 in drawMetricIcon): steps, HR, elevation, calories, active min, battery, temp, low/high, rain chance, wind, humidity, day of week, next event, notifications, distance, floors, etc. VO2max = text + small "vo2max" label, no icon. Ski/Swim distance slots (46/47) show **today's** distance per sport: `UserProfile.getUserActivityHistory()` is iterated once every 5 min and the distances of the activities started since local midnight are added (alpine/cross-country skiing + snowboarding; swimming). Connect IQ has no "Totals" API, so only the activities the device still keeps count; "--" when today has none.
 - Rain chance: current conditions → hourly (next entry with a value, then any entry) → daily; when Garmin sends no percentage at all the slot shows the condition ("Rain", "Snow", "Dry") instead of "--".
@@ -27,7 +28,7 @@ Developer key (persistent): `~/.garmin-keys/vredo_key.der` (+ `.pem`). NEVER reg
 - Precip forecast: current → hourly 48h → daily up to 14 days; label Rain/Snow/Sleet/Hail/FrzRain + "acum"/"in Xh"/"in Xz".
 - Location: OWM place → GPS + local DB (`resources/strings/locations.xml`, 3028 UATs, incremental time-budgeted scan in `nearestRomanianCity`, 150 ms/redraw) if in Romania → Garmin `observationLocationName` → coordinates. Abroad: Garmin weather name (city-level).
 - "upd HH:MM" small text under current temperature = last weather update time.
-- Version on screen (under date): `APP_VERSION` const in VreDoWatchFaceView.mc:17 — **bump manually every release** (currently v1.7.10).
+- Version on screen (under date): `APP_VERSION` const in VreDoWatchFaceView.mc:17 — **bump manually every release** (currently v1.7.11).
 - Recovery time: hours if >= 120 min (values > 5000 treated as seconds).
 - Race predictors shown in minutes. Weekly run/bike in km. Sunrise/sunset, pace predictors, golf, forecast 1-3 day, current-temp removed from Data menu; single "blank" (INVALID) entry at top of each slot list.
 

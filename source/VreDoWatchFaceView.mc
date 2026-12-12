@@ -15,7 +15,7 @@ using Toybox.WatchUi;
 using Toybox.Weather;
 
 class VreDoWatchFaceView extends WatchUi.WatchFace {
-    const APP_VERSION = "v1.7.10";
+    const APP_VERSION = "v1.7.11";
     var mEditMode = false;
     var mLowPower = false;
     var mValueFont = null;
@@ -54,6 +54,8 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     var mUseConfiguredComplications = false;
     var mComplicationCallbackRegistered = false;
     var mSelectedComplicationIdentifier = null;
+    // Right edge of the temperature/"upd" block, so the right-hand slots can stay clear of it.
+    var mCenterTextRight = null;
     var mPrecipWhen = null;
     var mPrecipLabel = null;
 
@@ -1028,17 +1030,29 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     function drawWeatherDetails(dc, weather, lowPower, color, values, icons, uniformFont) {
         var keys = ["top1", "top2", "top3", "top4"];
         var defaults = [8, 34, 10, 11];
-        var positions = [[142, 166], [312, 166], [142, 200], [312, 200]];
+        var positions = [[142, 166], [0, 166], [142, 200], [0, 200]];
+        // The right-hand column is placed dynamically: it starts after the temperature/"upd"
+        // block, whose width follows the value ("8°" vs "-15°"), and is centred in what is
+        // left of the display, so a long value can never run into that text or off the dial.
+        var rightLeft = 249;
+        if (mCenterTextRight != null && mCenterTextRight + 6 > rightLeft) {
+            rightLeft = Math.round(mCenterTextRight) + 6;
+        }
+        var rightLimit = 448;
+        if (rightLeft > rightLimit - 96) { rightLeft = rightLimit - 96; }
+        var rightCenter = Math.round((rightLeft + rightLimit) / 2);
         for (var i = 0; i < 4; i += 1) {
             var px = positions[i][0];
             var py = positions[i][1];
+            var rightColumn = px == 0;
+            var center = rightColumn ? rightCenter : px;
             // Same precedence as the bottom slots: a valid Data-menu selection wins;
             // an untouched (Invalid) slot falls back to the app setting.
             var cmi = configuredTopMetricIndex(i);
             if (cmi < 0 && mUseConfiguredComplications && Application.Properties.getValue("useCustomComplications") != true) {
                 var cid = mConfiguredComplications[6 + i];
                 if (cid != null && cid.getType() != Complications.COMPLICATION_TYPE_INVALID) {
-                    drawConfiguredTopGeneric(dc, px, py, cid, color, lowPower, uniformFont);
+                    drawConfiguredTopGeneric(dc, center, py, cid, color, lowPower, uniformFont);
                     continue;
                 }
             }
@@ -1046,9 +1060,16 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             if (selected == 0) { continue; }
             var mi = selected - 1;
             if (mi < 0 || mi >= values.size()) { continue; }
-            var iconColor = lowPower ? color : metricAccent(icons[mi]);
-            var tb = px < 227 ? [4, 227] : [227, 450];
-            drawPackedWeatherDetail(dc, px, py, 126, complicationIcon(mi, icons[mi]), complicationText(mi, values[mi]), color, lowPower ? color : metricAccent(complicationIcon(mi, icons[mi])), metricFont(mi, uniformFont), complicationSubtitle(mi), tb);
+            var icon = complicationIcon(mi, icons[mi]);
+            var text = complicationText(mi, values[mi]);
+            var slotFont = metricFont(mi, uniformFont);
+            var tb = [4, 227];
+            if (rightColumn) {
+                tb = [rightLeft, rightLimit];
+                var iconWidth = icon >= 0 ? 15 : 0;
+                slotFont = fitTextFont(dc, text, rightLimit - rightLeft - iconWidth, slotFont);
+            }
+            drawPackedWeatherDetail(dc, center, py, 126, icon, text, color, lowPower ? color : metricAccent(icon), slotFont, complicationSubtitle(mi), tb);
         }
     }
 
@@ -1125,11 +1146,16 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         else { drawWeatherIcon(dc, iconX, cy - 5, weather); }
         dc.setColor(textColor, Graphics.COLOR_TRANSPARENT);
         dc.drawText(groupLeft + iconWidth + gap, cy - 10, textFont, temperature, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        var textRight = groupLeft + iconWidth + gap + textWidth;
         var upd = weatherUpdateText();
         if (upd != null) {
+            var updCenter = groupLeft + iconWidth + gap + textWidth / 2;
+            var updRight = updCenter + dc.getTextWidthInPixels(upd, mMetricFonts[7]) / 2;
+            if (updRight > textRight) { textRight = updRight; }
             dc.setColor(lowPower ? textColor : 0x8A9099, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(groupLeft + iconWidth + gap + textWidth / 2, cy + 16, mMetricFonts[7], upd, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            dc.drawText(updCenter, cy + 16, mMetricFonts[7], upd, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         }
+        mCenterTextRight = textRight;
     }
 
     function drawCenteredFitText(dc, x, y, text, preferredFont, maxWidth, color) {
