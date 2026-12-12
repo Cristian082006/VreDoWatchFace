@@ -1,3 +1,4 @@
+using Toybox.Activity;
 using Toybox.ActivityMonitor;
 using Toybox.Application;
 using Toybox.Application.WatchFaceConfig;
@@ -14,7 +15,7 @@ using Toybox.WatchUi;
 using Toybox.Weather;
 
 class VreDoWatchFaceView extends WatchUi.WatchFace {
-    const APP_VERSION = "v1.7.8";
+    const APP_VERSION = "v1.7.9";
     var mEditMode = false;
     var mLowPower = false;
     var mValueFont = null;
@@ -35,6 +36,8 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     var mWeatherCache = null;
     var mWeatherRefreshTimer = null;
     var mHourlyForecast = null;
+    var mSportTotals = null;
+    var mSportTotalsTimer = null;
     var mDailyForecast = null;
     var mPositionCache = null;
     var mPositionRefreshTimer = null;
@@ -162,6 +165,55 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     function dailyForecast() {
         refreshWeather();
         return mDailyForecast;
+    }
+
+    // Connect IQ has no "totals" API and no per-sport distance field, but the watch keeps a
+    // history of the activities it recorded and UserProfile hands it to any app, watch faces
+    // included. Sum it locally, once every five minutes, for the sports of the two slots.
+    const SPORT_TOTALS_MS = 300000;
+
+    function sportDistanceTotals() {
+        var timer = System.getTimer();
+        if (mSportTotals != null && mSportTotalsTimer != null && timer >= mSportTotalsTimer &&
+            timer - mSportTotalsTimer < SPORT_TOTALS_MS) {
+            return mSportTotals;
+        }
+        var ski = null;
+        var swim = null;
+        try {
+            var activities = UserProfile.getUserActivityHistory();
+            var activity = activities == null ? null : activities.next();
+            var guard = 0;
+            while (activity != null && guard < 500) {
+                guard += 1;
+                var meters = activity.distance;
+                if (meters != null && meters > 0) {
+                    var sport = activity.type;
+                    if (sport == Activity.SPORT_SWIMMING) {
+                        swim = (swim == null ? 0 : swim) + meters;
+                    } else if (isSkiSport(sport)) {
+                        ski = (ski == null ? 0 : ski) + meters;
+                    }
+                }
+                activity = activities.next();
+            }
+        } catch (e) {
+        }
+        mSportTotals = {:ski => ski, :swim => swim};
+        mSportTotalsTimer = timer;
+        return mSportTotals;
+    }
+
+    function isSkiSport(sport) {
+        return sport == Activity.SPORT_ALPINE_SKIING || sport == Activity.SPORT_CROSS_COUNTRY_SKIING ||
+            sport == Activity.SPORT_SNOWBOARDING;
+    }
+
+    // Meters as "850m" or "12.3km"; "--" when the history holds nothing for that sport.
+    function sportDistanceText(meters) {
+        if (meters == null || meters <= 0) { return "--"; }
+        if (meters < 1000) { return meters.format("%d") + "m"; }
+        return (meters / 1000.0).format("%.1f") + "km";
     }
 
     // Current conditions often ship without a precipitation chance on real devices, so keep
@@ -473,6 +525,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
 
     function buildMetricValues() {
         var precipInfo = precipForecastInfo();
+        var sportTotals = sportDistanceTotals();
         mPrecipWhen = precipInfo[:when];
         mPrecipLabel = precipInfo[:label];
         var monitor = ActivityMonitor.getInfo();
@@ -521,10 +574,8 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             genericComplicationText(Complications.COMPLICATION_TYPE_TRAINING_STATUS).toLower(),
             weeklyDistanceText(Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE),
             weeklyDistanceText(Complications.COMPLICATION_TYPE_WEEKLY_BIKE_DISTANCE),
-            // No Connect IQ API exposes per-sport totals, so the ski and swim slots show the
-            // day's distance and are told apart by their icons.
-            distanceText(monitor.distance),
-            distanceText(monitor.distance)];
+            sportDistanceText(sportTotals[:ski]),
+            sportDistanceText(sportTotals[:swim])];
         return values;
     }
 
