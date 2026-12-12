@@ -15,7 +15,7 @@ using Toybox.WatchUi;
 using Toybox.Weather;
 
 class VreDoWatchFaceView extends WatchUi.WatchFace {
-    const APP_VERSION = "v1.7.13";
+    const APP_VERSION = "v1.7.14";
     var mEditMode = false;
     var mLowPower = false;
     var mValueFont = null;
@@ -1051,13 +1051,13 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         }
         var rightLimit = 448;
         if (rightLeft > rightLimit - 96) { rightLeft = rightLimit - 96; }
-        var rightCenter = Math.round((rightLeft + rightLimit) / 2);
-        // Mirror the left column about the centre of the dial so both sides keep the same
-        // margins, and give it the mirrored band to grow into.
+        // Each column sits in the middle of its half of the dial (a quarter and three quarters
+        // of the width), which keeps the two sides symmetrical. The bands below still push a
+        // long value inwards, away from the temperature/"upd" text and off the display edge.
+        var rightCenter = 340;
+        var leftCenter = 454 - rightCenter;
         var leftLimit = 454 - rightLeft;
         if (leftLimit > 227) { leftLimit = 227; }
-        var leftCenter = 454 - rightCenter;
-        if (leftCenter < 70) { leftCenter = 70; }
         for (var i = 0; i < 4; i += 1) {
             var px = positions[i][0];
             var py = positions[i][1];
