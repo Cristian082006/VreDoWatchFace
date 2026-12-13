@@ -15,7 +15,7 @@ using Toybox.WatchUi;
 using Toybox.Weather;
 
 class VreDoWatchFaceView extends WatchUi.WatchFace {
-    const APP_VERSION = "v1.7.14";
+    const APP_VERSION = "v1.7.15";
     var mEditMode = false;
     var mLowPower = false;
     var mValueFont = null;
@@ -58,6 +58,9 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     var mCenterTextRight = null;
     var mPrecipWhen = null;
     var mPrecipLabel = null;
+    // Whether the rain-chance percentage is about snow/sleet, so that slot can swap its
+    // umbrella for a snowflake.
+    var mPrecipChanceSnow = false;
 
     function initialize(editMode) {
         WatchFace.initialize();
@@ -254,6 +257,39 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             }
         }
         return null;
+    }
+
+    // Garmin's precipitationChance counts every kind of precipitation, snow included, so the
+    // slot shows snow chances as well; only the icon has to follow the kind, otherwise a snow
+    // forecast sits behind a rain umbrella.
+    function isSnowLabel(label) {
+        return label != null && (label.equals("Snow") || label.equals("Sleet"));
+    }
+
+    function precipChanceIsSnow(current) {
+        var now = current == null ? null : current.condition;
+        var label = now == null ? null : precipConditionLabel(now);
+        if (label != null) { return isSnowLabel(label); }
+        // No precipitation happening right now: the percentage comes from the forecast, so
+        // follow the condition of the entry that carries it.
+        var hours = hourlyForecast();
+        if (hours != null) {
+            for (var i = 0; i < hours.size(); i += 1) {
+                var hour = hours[i];
+                if (hour == null) { continue; }
+                if (hour.condition == null && hour.precipitationChance == null) { continue; }
+                return isSnowLabel(hour.condition == null ? null : precipConditionLabel(hour.condition));
+            }
+        }
+        var days = dailyForecast();
+        if (days != null) {
+            for (var d = 0; d < days.size(); d += 1) {
+                if (days[d] == null) { continue; }
+                if (days[d].condition == null && days[d].precipitationChance == null) { continue; }
+                return isSnowLabel(days[d].condition == null ? null : precipConditionLabel(days[d].condition));
+            }
+        }
+        return false;
     }
 
     // Rain chance for the slot. When Garmin sends no percentage at all but does send the
@@ -466,6 +502,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
 
     function complicationIcon(metricIndex, icon) {
         if (metricIndex == 32) { return -1; } // VO2max: value + small label, no icon
+        if (metricIndex == 8 && mPrecipChanceSnow) { return 56; } // snow chance: snowflake, not umbrella
         if (metricIndex == 33 && mPrecipLabel != null) {
             var k = precipIconKind(mPrecipLabel);
             if (k >= 0) { return k; }
@@ -541,6 +578,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         var sportTotals = sportDistanceTotals();
         mPrecipWhen = precipInfo[:when];
         mPrecipLabel = precipInfo[:label];
+        mPrecipChanceSnow = precipChanceIsSnow(getWeatherSnapshot());
         var monitor = ActivityMonitor.getInfo();
         var heartRate = latestHeartRate();
         var altitude = latestElevation();
@@ -1023,6 +1061,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         if (icon == 50) { return 0xAFC4D4; }
         if (icon == 51) { return 0xFFCF5C; }
         if (icon >= 52 && icon <= 55) { return 0xFF8F7A; }
+        if (icon == 56) { return 0xCFE8FF; }
         if (icon >= 8 && icon <= 12) { return 0x6FB7E8; }
         return 0xD6B641;
     }
@@ -1643,6 +1682,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         else if (icon == 50) { drawCloudIcon(dc, iconX, iconY, iconColor); }
         else if (icon == 51) { drawSunRaysIcon(dc, iconX, iconY, iconColor); }
         else if (icon >= 52 && icon <= 55) { drawRaceBadgeIcon(dc, iconX, iconY, iconColor, icon); }
+        else if (icon == 56) { drawSnowflakeIcon(dc, iconX, iconY, iconColor); }
     }
 
     function drawThermoIcon(dc, x, y, color) {
@@ -1921,13 +1961,32 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         dc.drawLine(x + 8, y - 9, x + 8, y - 4);
     }
 
-    // Plain cloud without precipitation: cloud cover.
-    function drawCloudIcon(dc, x, y, color) {
+    // Three crossing arms with a tick on each: chance of snow, the counterpart of the umbrella
+    // used for rain.
+    function drawSnowflakeIcon(dc, x, y, color) {
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-        dc.drawArc(x, y - 3, 7, Graphics.ARC_CLOCKWISE, 180, 360);
-        dc.drawLine(x - 7, y + 4, x + 7, y + 4);
-        dc.drawArc(x - 7, y + 4, 4, Graphics.ARC_CLOCKWISE, 90, 180);
-        dc.drawArc(x + 7, y + 4, 4, Graphics.ARC_CLOCKWISE, 0, 90);
+        drawThickLine(dc, x, y - 10, x, y + 10, 1);
+        drawThickLine(dc, x - 9, y - 5, x + 9, y + 5, 1);
+        drawThickLine(dc, x + 9, y - 5, x - 9, y + 5, 1);
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(x - 2, y - 8, x, y - 6);
+        dc.drawLine(x + 2, y - 8, x, y - 6);
+        dc.drawLine(x - 2, y + 8, x, y + 6);
+        dc.drawLine(x + 2, y + 8, x, y + 6);
+    }
+
+    // Cloud cover: partly cloudy. A solid sun above right and a solid cloud below left, which
+    // reads as "how much of the sky is covered". Filled shapes and the gap between them keep
+    // both readable at icon size, and the solid cloud stays distinct from the open cloud the
+    // precipitation slots use.
+    function drawCloudIcon(dc, x, y, color) {
+        dc.setColor(color, color);
+        dc.fillCircle(x + 6, y - 5, 3.5);
+        dc.fillCircle(x - 5, y + 3, 4);
+        dc.fillCircle(x - 1, y + 2, 4.5);
+        dc.fillRectangle(x - 9, y + 4, 11, 3);
+        dc.fillCircle(x - 8, y + 5, 1.5);
+        dc.fillCircle(x + 1, y + 5, 1.5);
     }
 
     // Sun with rays: UV index, distinct from the sunrise/sunset arcs.
