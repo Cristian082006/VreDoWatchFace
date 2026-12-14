@@ -1177,17 +1177,18 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             if (lowWidth > stackWidth) { stackWidth = lowWidth; }
         }
         var iconWidth = 64;
-        var gap = 9;
-        var stackGap = stackWidth > 0 ? 5 : 0;
-        var textFont = fitTextFont(dc, temperature, 300 - iconWidth - gap - stackWidth - stackGap, mTempFont);
+        // The icon glyph is narrower than its box, so the empty space kept around it is small.
+        var iconGap = 3;
+        var stackGap = stackWidth > 0 ? 2 : 0;
+        var textFont = fitTextFont(dc, temperature, 300 - iconWidth - iconGap - stackWidth - stackGap, mTempFont);
         var textWidth = dc.getTextWidthInPixels(temperature, textFont);
-        var groupWidth = iconWidth + gap + stackWidth + stackGap + textWidth;
+        var groupWidth = iconWidth + iconGap + stackWidth + stackGap + textWidth;
         var groupLeft = cx - groupWidth / 2;
         var iconX = groupLeft + iconWidth / 2;
         if (lowPower) { drawAodWeatherIcon(dc, iconX, cy - 5, textColor, weather); }
         else { drawWeatherIcon(dc, iconX, cy - 5, weather); }
         if (stackWidth > 0) {
-            var stackLeft = groupLeft + iconWidth + gap;
+            var stackLeft = groupLeft + iconWidth + iconGap;
             dc.setColor(lowPower ? textColor : 0xC3C9CF, Graphics.COLOR_TRANSPARENT);
             if (highText != null) {
                 dc.drawText(stackLeft, cy - 21, stackFont, highText, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
@@ -1196,7 +1197,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
                 dc.drawText(stackLeft, cy + 1, stackFont, lowText, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
             }
         }
-        var textLeft = groupLeft + iconWidth + gap + stackWidth + stackGap;
+        var textLeft = groupLeft + iconWidth + iconGap + stackWidth + stackGap;
         dc.setColor(textColor, Graphics.COLOR_TRANSPARENT);
         dc.drawText(textLeft, cy - 10, textFont, temperature, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
         var textRight = textLeft + textWidth;

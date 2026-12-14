@@ -28,7 +28,7 @@ Developer key (persistent): `~/.garmin-keys/vredo_key.der` (+ `.pem`). NEVER reg
 - Precip forecast: current → hourly 48h → daily up to 14 days; label Rain/Snow/Sleet/Hail/FrzRain + "acum"/"in Xh"/"in Xz".
 - Location: OWM place → GPS + local DB (`resources/strings/locations.xml`, 3028 UATs, incremental time-budgeted scan in `nearestRomanianCity`, 150 ms/redraw) if in Romania → Garmin `observationLocationName` → coordinates. Abroad: Garmin weather name (city-level).
 - "upd HH:MM" small text under current temperature = last weather update time.
-- Big weather block: condition icon, then today's high (upper line) and low (lower line) stacked in the gap before the current temperature, then the temperature itself; the pair comes from `todayLowHigh()` (same source as the low/high slot, widened by the current temperature). Font mMetricFonts[7], dim grey `0xC3C9CF` (text colour in low-power mode).
+- Big weather block: condition icon, then today's high (upper line) and low (lower line) stacked right after the icon (3 px) and 2 px before the current temperature, then the temperature itself; the pair comes from `todayLowHigh()` (same source as the low/high slot, widened by the current temperature). Font mMetricFonts[7], dim grey `0xC3C9CF` (text colour in low-power mode).
 - Version on screen (under date): `APP_VERSION` const in VreDoWatchFaceView.mc:17 — **bump manually every release** (currently v1.7.16).
 - Recovery time: hours if >= 120 min (values > 5000 treated as seconds).
 - Race predictors shown in minutes. Weekly run/bike in km. Sunrise/sunset, pace predictors, golf, forecast 1-3 day, current-temp removed from Data menu; single "blank" (INVALID) entry at top of each slot list.
