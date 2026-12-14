@@ -69,9 +69,6 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     var mRainLabel = null;
     // The single weather decision both weather slots render.
     var mWeatherDecision = null;
-    // Whether the rain-chance percentage is about snow/sleet, so that slot can swap its
-    // umbrella for a snowflake.
-    var mPrecipChanceSnow = false;
 
     function initialize(editMode) {
         WatchFace.initialize();
@@ -254,39 +251,6 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         return label == null ? "Dry" : label;
     }
 
-    // Garmin's precipitationChance counts every kind of precipitation, snow included, so the
-    // slot shows snow chances as well; only the icon has to follow the kind, otherwise a snow
-    // forecast sits behind a rain umbrella.
-    function isSnowLabel(label) {
-        return label != null && (label.equals("Snow") || label.equals("Sleet"));
-    }
-
-    function precipChanceIsSnow(current) {
-        var now = current == null ? null : current.condition;
-        var label = now == null ? null : precipConditionLabel(now);
-        if (label != null) { return isSnowLabel(label); }
-        // No precipitation happening right now: the percentage comes from the forecast, so
-        // follow the condition of the entry that carries it.
-        var hours = hourlyForecast();
-        if (hours != null) {
-            for (var i = 0; i < hours.size(); i += 1) {
-                var hour = hours[i];
-                if (hour == null) { continue; }
-                if (hour.condition == null && hour.precipitationChance == null) { continue; }
-                return isSnowLabel(hour.condition == null ? null : precipConditionLabel(hour.condition));
-            }
-        }
-        var days = dailyForecast();
-        if (days != null) {
-            for (var d = 0; d < days.size(); d += 1) {
-                if (days[d] == null) { continue; }
-                if (days[d].condition == null && days[d].precipitationChance == null) { continue; }
-                return isSnowLabel(days[d].condition == null ? null : precipConditionLabel(days[d].condition));
-            }
-        }
-        return false;
-    }
-
     function weatherUpdateText() {
         // Show when Garmin's observation was taken: that is what tells the wearer
         // whether the numbers on screen are current.
@@ -404,19 +368,10 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         return WeatherClass.label(c);
     }
 
-    function isPrecipLabel(label) {
-        return WeatherClass.isPrecipLabel(label);
-    }
-
     // Next precipitation hour shown under the rain-chance slot; hidden when there is none.
     function rainAtLabel() {
         if (mRainAt == null || mRainAt.equals("--:--")) { return null; }
         return mRainAt;
-    }
-
-    function precipConditionLabel(c) {
-        var l = WeatherClass.label(c);
-        return WeatherClass.isPrecipLabel(l) ? l : null;
     }
 
     function precipForecastInfo() {
@@ -433,17 +388,24 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         return WeatherClass.iconFor(label);
     }
 
+    // Icon of the rain-chance slot. Both weather slots read the same decision, so the
+    // percentage and the precipitation forecast can never show different kinds, and a snow
+    // or ice chance never sits behind an umbrella or a storm bolt.
+    function chanceIcon(fallbackIcon) {
+        if (mRainLabel != null) {
+            var rainKind = precipIconKind(mRainLabel);
+            if (rainKind >= 0) { return rainKind; }
+        }
+        if (mPrecipLabel != null && WeatherClass.isPrecipLabel(mPrecipLabel)) {
+            var forecastKind = precipIconKind(mPrecipLabel);
+            if (forecastKind >= 0) { return forecastKind; }
+        }
+        return fallbackIcon;
+    }
+
     function complicationIcon(metricIndex, icon) {
         if (metricIndex == 32) { return -1; } // VO2max: value + small label, no icon
-        if (metricIndex == 8) {
-            // The chance icon follows the kind of precipitation being announced, so a snow
-            // or ice chance never sits behind an umbrella.
-            if (mRainLabel != null) {
-                var rainKind = precipIconKind(mRainLabel);
-                if (rainKind >= 0) { return rainKind; }
-            }
-            if (mPrecipChanceSnow) { return 56; }
-        }
+        if (metricIndex == 8) { return chanceIcon(icon); }
         if (metricIndex == 33 && mPrecipLabel != null) {
             var k = precipIconKind(mPrecipLabel);
             if (k >= 0) { return k; }
@@ -562,7 +524,6 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         var sportTotals = sportDistanceTotals();
         mPrecipWhen = precipInfo[:when];
         mPrecipLabel = precipInfo[:label];
-        mPrecipChanceSnow = precipChanceIsSnow(getWeatherSnapshot());
         var monitor = ActivityMonitor.getInfo();
         var heartRate = latestHeartRate();
         var altitude = latestElevation();
@@ -1026,6 +987,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         if (icon == 1) { return 0xFF6E73; }
         if (icon == 5) { return 0xA8DDEB; }
         if (icon == 6) { return 0x70D9A0; }
+        if (icon == 9) { return 0xCFE8FF; } // snow
         if (icon == 39) { return 0x9AD5F5; }
         if (icon == 40) { return 0x5FD3C8; }
         if (icon == 41) { return 0x6FB7E8; }
@@ -1743,7 +1705,6 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         else if (icon == 61) { drawUnknownIcon(dc, iconX, iconY, iconColor); }
         else if (icon == 62) { drawDrizzleIcon(dc, iconX, iconY, iconColor); }
         else if (icon == 63) { drawTomorrowLowIcon(dc, iconX, iconY, iconColor); }
-        else if (icon == 56) { drawSnowflakeIcon(dc, iconX, iconY, iconColor); }
     }
 
     function drawThermoIcon(dc, x, y, color) {
@@ -2023,18 +1984,6 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     }
 
     // Three crossing arms with a tick on each: chance of snow, the counterpart of the umbrella
-    // used for rain.
-    function drawSnowflakeIcon(dc, x, y, color) {
-        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-        drawThickLine(dc, x, y - 10, x, y + 10, 1);
-        drawThickLine(dc, x - 9, y - 5, x + 9, y + 5, 1);
-        drawThickLine(dc, x + 9, y - 5, x - 9, y + 5, 1);
-        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-        dc.drawLine(x - 2, y - 8, x, y - 6);
-        dc.drawLine(x + 2, y - 8, x, y - 6);
-        dc.drawLine(x - 2, y + 8, x, y + 6);
-        dc.drawLine(x + 2, y + 8, x, y + 6);
-    }
 
     // Cloud cover: partly cloudy. A solid sun above right and a solid cloud below left, which
     // reads as "how much of the sky is covered". Filled shapes and the gap between them keep
