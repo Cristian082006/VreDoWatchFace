@@ -30,9 +30,9 @@ Developer key (persistent): `~/.garmin-keys/vredo_key.der` (+ `.pem`). NEVER reg
 - "upd HH:MM" small text under current temperature = last weather update time.
 - Big weather block: condition icon, then today's high and low centred one under the other (a short dash between them) right after the icon (3 px) and 2 px before the current temperature, then the temperature itself; the pair comes from `todayLowHigh()` (same source as the low/high slot, widened by the current temperature). Font mMetricFonts[5] (20 px), dim grey `0xC3C9CF` (text colour in low-power mode).
 - Low/High tomorrow slot: a **TMR** stands in front of the pair, one font step larger than the small text after a value (`subtitleFontFor`), so the slot reads as tomorrow's pair and not as today's.
-- Battery and Body Battery icons: drawn 14 px wide like the room a slot keeps for its icon, with just a charge mark inside; the filled body they used to draw was 21 px wide and hung over the percentage. Icon-to-value gap is 2 px.
+- Battery and Body Battery icons: 14 px wide (12 px body + 2 px cap), the room a slot keeps for its icon, and 15 px tall; the battery shows a charge mark filling the body, Body Battery a bolt filling the same body, so the two read apart at icon size (v1.7.21). Icon-to-value gap is 2 px.
 - Rain chance slot: the hour the precipitation is expected (`mRainAt`, the hour of the same forecast entry as the percentage) rides on the same line, right of the value, in the 16 px small font, instead of a line below. `drawPackedMetricWithFont` / `drawPackedWeatherDetail` take a `subtitlePlace` flag (0 under, 1 after for metric 8, -1 in front for metric 47) and the group is centered with that extra width; the precip-forecast slot (33) keeps its subtitle under the value.
-- Version on screen (under date): `APP_VERSION` const in VreDoWatchFaceView.mc:17 — **bump manually every release** (currently v1.7.20).
+- Version on screen (under date): `APP_VERSION` const in VreDoWatchFaceView.mc:17 — **bump manually every release** (currently v1.7.21).
 - Recovery time: hours if >= 120 min (values > 5000 treated as seconds).
 - Race predictors shown in minutes. Weekly run/bike in km. Sunrise/sunset, pace predictors, golf, forecast 1-3 day, current-temp removed from Data menu; single "blank" (INVALID) entry at top of each slot list.
 

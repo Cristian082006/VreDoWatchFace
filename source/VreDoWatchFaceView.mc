@@ -15,7 +15,7 @@ using Toybox.WatchUi;
 using Toybox.Weather;
 
 class VreDoWatchFaceView extends WatchUi.WatchFace {
-    const APP_VERSION = "v1.7.20";
+    const APP_VERSION = "v1.7.22";
 
     // How far ahead the watch looks for the next precipitation; the likelihood thresholds
     // themselves live in WeatherClass, next to the classification they belong to.
@@ -2353,14 +2353,15 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     }
 
     function drawBatteryIcon(dc, x, y, color) {
-        // 14 px wide like the space the slots reserve for an icon: a filled body this size
-        // used to hang over the percentage. The number next to it carries the exact level,
-        // so the body only shows a charge mark.
+        // 14 px wide, the room a slot keeps for its icon (12 px body + 2 px cap), and 15 px
+        // tall instead of 10: at 12 x 10 the body read as a speck next to the percentage. The
+        // number carries the exact level, so the inside only shows a charge mark, now
+        // filling the body instead of a small square.
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-        dc.drawRectangle(x - 7, y - 5, 12, 10);
-        dc.drawRectangle(x + 5, y - 2, 2, 4);
+        dc.drawRectangle(x - 7, y - 7, 12, 15);
+        dc.drawRectangle(x + 5, y - 3, 2, 7);
         dc.setColor(color, color);
-        dc.fillRectangle(x - 5, y - 3, 6, 6);
+        dc.fillRectangle(x - 5, y - 5, 7, 11);
     }
 
     function drawIntensityIcon(dc, x, y, color) {
@@ -2370,13 +2371,16 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         dc.drawLine(x, y, x + 5, y + 3);
     }
 
-    // Body Battery: battery outline with a lightning bolt inside.
+    // Body Battery: battery outline with a lightning bolt inside. Same 12 x 15 body and 2 px
+    // cap as the plain battery, but the bolt fills the body, so a charge mark (the watch's
+    // own level) and a bolt (the energy metric) are told apart at icon size.
     function drawBodyBatteryIcon(dc, x, y, color) {
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-        dc.drawRectangle(x - 7, y - 5, 12, 10);
-        dc.drawRectangle(x + 5, y - 2, 2, 4);
+        dc.drawRectangle(x - 7, y - 7, 12, 15);
+        dc.drawRectangle(x + 5, y - 3, 2, 7);
         dc.setColor(color, color);
-        dc.fillPolygon([[x - 2, y + 4], [x + 1, y - 1], [x - 1, y - 1], [x - 4, y - 4], [x - 1, y + 1], [x + 1, y + 1]]);
+        dc.fillPolygon([[x + 1, y - 7], [x - 6, y + 1], [x - 1, y + 1],
+                        [x - 3, y + 7], [x + 3, y - 1], [x, y - 1]]);
     }
 
     // SpO2: droplet (folosește drawDropIcon existent mai jos).
