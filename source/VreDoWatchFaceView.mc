@@ -15,7 +15,7 @@ using Toybox.WatchUi;
 using Toybox.Weather;
 
 class VreDoWatchFaceView extends WatchUi.WatchFace {
-    const APP_VERSION = "v1.7.18";
+    const APP_VERSION = "v1.7.19";
 
     // How far ahead the watch looks for the next precipitation; the likelihood thresholds
     // themselves live in WeatherClass, next to the classification they belong to.
