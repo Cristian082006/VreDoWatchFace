@@ -15,7 +15,7 @@ using Toybox.WatchUi;
 using Toybox.Weather;
 
 class VreDoWatchFaceView extends WatchUi.WatchFace {
-    const APP_VERSION = "v1.7.16";
+    const APP_VERSION = "v1.7.17";
 
     // How far ahead the watch looks for the next precipitation; the likelihood thresholds
     // themselves live in WeatherClass, next to the classification they belong to.
@@ -740,7 +740,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             var center = centers[i % 3];
             var y = row == 0 ? 257 : 304;
             var bnds = centers[i % 3] < 181 ? [4, 181] : (centers[i % 3] < 272 ? [181, 272] : [272, 450]);
-            drawPackedMetricWithFont(dc, center, y + 22, slotWidths[i % 3], complicationIcon(metricIndex, icons[metricIndex]), complicationText(metricIndex, values[metricIndex]), color, lowPower ? color : metricAccent(complicationIcon(metricIndex, icons[metricIndex])), metricFont(metricIndex, uniformFont), complicationSubtitle(metricIndex), bnds);
+            drawPackedMetricWithFont(dc, center, y + 22, slotWidths[i % 3], complicationIcon(metricIndex, icons[metricIndex]), complicationText(metricIndex, values[metricIndex]), color, lowPower ? color : metricAccent(complicationIcon(metricIndex, icons[metricIndex])), metricFont(metricIndex, uniformFont), complicationSubtitle(metricIndex), bnds, metricIndex == 8);
         }
         drawSelectedComplicationOutline(dc);
     }
@@ -866,7 +866,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             if (metricIndex == 32 && data.value != null) { text = data.value.toString(); }
             var bnds = centerX < 181 ? [4, 181] : (centerX < 272 ? [181, 272] : [272, 450]);
             drawPackedMetricWithFont(dc, centerX, centerY, 86, complicationIcon(metricIndex, icons[metricIndex]), text, color,
-                lowPower ? color : metricAccent(complicationIcon(metricIndex, icons[metricIndex])), metricFont(metricIndex, uniformFont), complicationSubtitle(metricIndex), bnds);
+                lowPower ? color : metricAccent(complicationIcon(metricIndex, icons[metricIndex])), metricFont(metricIndex, uniformFont), complicationSubtitle(metricIndex), bnds, metricIndex == 8);
             return;
         }
         var value = data.value;
@@ -1090,15 +1090,19 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             var text = complicationText(mi, values[mi]);
             var slotFont = metricFont(mi, uniformFont);
             var tb = [6, leftLimit];
+            // The rain-chance hour rides on the same line, so its width comes off the room.
+            var besideRoom = 0;
+            var besideLabel = complicationSubtitle(mi);
+            if (mi == 8 && besideLabel != null) { besideRoom = dc.getTextWidthInPixels(besideLabel, mMetricFonts[7]) + 2; }
             if (rightColumn) {
                 tb = [rightLeft, rightLimit];
                 var iconWidth = icon >= 0 ? 15 : 0;
-                slotFont = fitTextFont(dc, text, rightLimit - rightLeft - iconWidth, slotFont);
+                slotFont = fitTextFont(dc, text, rightLimit - rightLeft - iconWidth - besideRoom, slotFont);
             } else {
                 var leftIconWidth = icon >= 0 ? 15 : 0;
-                slotFont = fitTextFont(dc, text, leftLimit - 6 - leftIconWidth, slotFont);
+                slotFont = fitTextFont(dc, text, leftLimit - 6 - leftIconWidth - besideRoom, slotFont);
             }
-            drawPackedWeatherDetail(dc, center, py, 126, icon, text, color, lowPower ? color : metricAccent(icon), slotFont, complicationSubtitle(mi), tb);
+            drawPackedWeatherDetail(dc, center, py, 126, icon, text, color, lowPower ? color : metricAccent(icon), slotFont, complicationSubtitle(mi), tb, mi == 8);
         }
     }
 
@@ -1139,26 +1143,34 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         return groupLeft;
     }
 
-    function drawPackedWeatherDetail(dc, center, y, slotWidth, kind, text, color, iconColor, uniformFont, subtitle, bounds) {
+    function drawPackedWeatherDetail(dc, center, y, slotWidth, kind, text, color, iconColor, uniformFont, subtitle, bounds, subtitleBeside) {
         var iconWidth = kind >= 0 ? 14 : 0;
         var gap = iconWidth > 0 ? 1 : 0;
+        var besideGap = subtitle != null && subtitleBeside ? 2 : 0;
+        var besideWidth = besideGap > 0 ? dc.getTextWidthInPixels(subtitle, mMetricFonts[7]) : 0;
         var selectedFont = uniformFont;
         var textWidth = dc.getTextWidthInPixels(text, selectedFont);
-        var groupWidth = iconWidth + gap + textWidth;
+        var groupWidth = iconWidth + gap + textWidth + besideGap + besideWidth;
         var groupLeft = clampGroupLeft(center, groupWidth, bounds);
         if (kind >= 0) { drawMetricIcon(dc, kind, groupLeft + iconWidth / 2, y, iconColor); }
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
         dc.drawText(groupLeft + iconWidth + gap, y, selectedFont, text, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
         if (subtitle != null) {
             dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(groupLeft + iconWidth + gap, y + 16, mMetricFonts[7], subtitle, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+            var subtitleX = groupLeft + iconWidth + gap;
+            var subtitleY = y + 16;
+            if (subtitleBeside) {
+                subtitleX = groupLeft + iconWidth + gap + textWidth + besideGap;
+                subtitleY = y;
+            }
+            dc.drawText(subtitleX, subtitleY, mMetricFonts[7], subtitle, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
         }
     }
 
     function drawNextSunEvent(dc, weather, lowPower, color) {
         var solar = nextSunEvent(weather);
         var iconColor = lowPower ? color : 0xD6B641;
-        drawPackedMetricWithFont(dc, 227, 92, 256, solar[:sunrise] ? 2 : 3, solar[:time], color, iconColor, mValueFont, null, null);
+        drawPackedMetricWithFont(dc, 227, 92, 256, solar[:sunrise] ? 2 : 3, solar[:time], color, iconColor, mValueFont, null, null, false);
     }
 
     function drawWeatherCenter(dc, cx, cy, weather, lowPower, textColor, accent) {
@@ -1169,7 +1181,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         var lowHigh = todayLowHigh();
         var highText = lowHigh[1] == null ? null : value(lowHigh[1], "--") + "°";
         var lowText = lowHigh[0] == null ? null : value(lowHigh[0], "--") + "°";
-        var stackFont = mMetricFonts[7];
+        var stackFont = mMetricFonts[5];
         var stackWidth = 0;
         if (highText != null) { stackWidth = dc.getTextWidthInPixels(highText, stackFont); }
         if (lowText != null) {
@@ -1188,13 +1200,18 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         if (lowPower) { drawAodWeatherIcon(dc, iconX, cy - 5, textColor, weather); }
         else { drawWeatherIcon(dc, iconX, cy - 5, weather); }
         if (stackWidth > 0) {
-            var stackLeft = groupLeft + iconWidth + iconGap;
+            // Both values are centred on one column, high over low, with a short dash
+            // between them so the pair reads as one block.
+            var stackCenter = groupLeft + iconWidth + iconGap + stackWidth / 2;
             dc.setColor(lowPower ? textColor : 0xC3C9CF, Graphics.COLOR_TRANSPARENT);
             if (highText != null) {
-                dc.drawText(stackLeft, cy - 21, stackFont, highText, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+                dc.drawText(stackCenter, cy - 28, stackFont, highText, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            }
+            if (highText != null && lowText != null) {
+                dc.drawLine(stackCenter - 7, cy - 11, stackCenter + 7, cy - 11);
             }
             if (lowText != null) {
-                dc.drawText(stackLeft, cy + 1, stackFont, lowText, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+                dc.drawText(stackCenter, cy + 6, stackFont, lowText, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
             }
         }
         var textLeft = groupLeft + iconWidth + iconGap + stackWidth + stackGap;
@@ -1606,17 +1623,18 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     }
 
     function drawPackedMetric(dc, center, y, slotWidth, icon, text, color, accent) {
-        drawPackedMetricWithFont(dc, center, y, slotWidth, icon, text, color, accent, mValueFont, null, null);
+        drawPackedMetricWithFont(dc, center, y, slotWidth, icon, text, color, accent, mValueFont, null, null, false);
     }
 
-    function drawPackedMetricWithFont(dc, center, y, slotWidth, icon, text, color, accent, preferredFont, subtitle, bounds) {
+    function drawPackedMetricWithFont(dc, center, y, slotWidth, icon, text, color, accent, preferredFont, subtitle, bounds, subtitleBeside) {
         // Measure each changing value and fit it after the icon inside its own column.
         var iconWidth = icon >= 0 ? 14 : 0;
         var gap = iconWidth > 0 ? 1 : 0;
-        var availableTextWidth = slotWidth - iconWidth - gap;
+        var besideGap = subtitle != null && subtitleBeside ? 2 : 0;
+        var besideWidth = besideGap > 0 ? dc.getTextWidthInPixels(subtitle, mMetricFonts[7]) : 0;
         var selectedFont = preferredFont;
         var textWidth = dc.getTextWidthInPixels(text, selectedFont);
-        var groupWidth = iconWidth + gap + textWidth;
+        var groupWidth = iconWidth + gap + textWidth + besideGap + besideWidth;
         var groupLeft = clampGroupLeft(center, groupWidth, bounds);
         var iconColor = accent == null ? color : accent;
         if (icon >= 0) { drawMetricIcon(dc, icon, groupLeft + iconWidth / 2, y, iconColor); }
@@ -1624,7 +1642,15 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         dc.drawText(groupLeft + iconWidth + gap, y, selectedFont, text, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
         if (subtitle != null) {
             dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(groupLeft + iconWidth + gap, y + 16, mMetricFonts[7], subtitle, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+            // The rain-chance hour rides beside its percentage (small font, same line);
+            // every other subtitle keeps its own line under the value.
+            var subtitleX = groupLeft + iconWidth + gap;
+            var subtitleY = y + 16;
+            if (subtitleBeside) {
+                subtitleX = groupLeft + iconWidth + gap + textWidth + besideGap;
+                subtitleY = y;
+            }
+            dc.drawText(subtitleX, subtitleY, mMetricFonts[7], subtitle, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
         }
     }
 
