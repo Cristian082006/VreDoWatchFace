@@ -15,7 +15,7 @@ using Toybox.WatchUi;
 using Toybox.Weather;
 
 class VreDoWatchFaceView extends WatchUi.WatchFace {
-    const APP_VERSION = "v1.7.15";
+    const APP_VERSION = "v1.7.16";
 
     // How far ahead the watch looks for the next precipitation; the likelihood thresholds
     // themselves live in WeatherClass, next to the classification they belong to.
@@ -522,6 +522,23 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         return value(low, "--") + "/" + value(high, "--") + "°";
     }
 
+    // Today's low [0] and high [1], from the daily forecast, widened by the current
+    // temperature so a cold morning before the forecast is not left out.
+    function todayLowHigh() {
+        var forecast = dailyForecast();
+        var low = forecast != null && forecast.size() > 0 && forecast[0] != null ? forecast[0].lowTemperature : null;
+        var high = forecast != null && forecast.size() > 0 && forecast[0] != null ? forecast[0].highTemperature : null;
+        var current = getWeatherSnapshot();
+        if (low == null && current != null) { low = current.lowTemperature; }
+        if (high == null && current != null) { high = current.highTemperature; }
+        // High/low trebuie să includă și temperatura curentă (ex. frig dimineața înainte de prognoză).
+        if (current != null && current.temperature != null) {
+            if (low == null || current.temperature < low) { low = current.temperature; }
+            if (high == null || current.temperature > high) { high = current.temperature; }
+        }
+        return [low, high];
+    }
+
     function buildMetricValues() {
         mWeatherDecision = weatherDecision();
         var precipInfo = precipForecastInfo();
@@ -537,17 +554,10 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         var stats = System.getSystemStats();
         var activeMinutes = monitor.activeMinutesWeek;
         var weeklyMinutes = (activeMinutes == null || activeMinutes.total == null) ? "--m" : activeMinutes.total.format("%d") + "m";
-        var forecast = dailyForecast();
-        var low = forecast != null && forecast.size() > 0 && forecast[0] != null ? forecast[0].lowTemperature : null;
-        var high = forecast != null && forecast.size() > 0 && forecast[0] != null ? forecast[0].highTemperature : null;
+        var lowHigh = todayLowHigh();
+        var low = lowHigh[0];
+        var high = lowHigh[1];
         var current = getWeatherSnapshot();
-        if (low == null && current != null) { low = current.lowTemperature; }
-        if (high == null && current != null) { high = current.highTemperature; }
-        // High/low trebuie să includă și temperatura curentă (ex. frig dimineața înainte de prognoză).
-        if (current != null && current.temperature != null) {
-            if (low == null || current.temperature < low) { low = current.temperature; }
-            if (high == null || current.temperature > high) { high = current.temperature; }
-        }
         var wind = current == null ? null : current.windSpeed;
         var owmTemp = null, owmHum = null, owmWindKmh = null;
         if (useOwm()) {
@@ -1154,21 +1164,45 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     function drawWeatherCenter(dc, cx, cy, weather, lowPower, textColor, accent) {
         var owmT = useOwm() ? owmProp("owmTemp") : null;
         var temperature = value(owmT != null ? owmT.toNumber() : (weather == null ? null : weather.temperature), "--") + "°";
+        // Today's high (top line) and low (bottom line), stacked in the gap between the
+        // condition icon and the current temperature.
+        var lowHigh = todayLowHigh();
+        var highText = lowHigh[1] == null ? null : value(lowHigh[1], "--") + "°";
+        var lowText = lowHigh[0] == null ? null : value(lowHigh[0], "--") + "°";
+        var stackFont = mMetricFonts[7];
+        var stackWidth = 0;
+        if (highText != null) { stackWidth = dc.getTextWidthInPixels(highText, stackFont); }
+        if (lowText != null) {
+            var lowWidth = dc.getTextWidthInPixels(lowText, stackFont);
+            if (lowWidth > stackWidth) { stackWidth = lowWidth; }
+        }
         var iconWidth = 64;
         var gap = 9;
-        var textFont = fitTextFont(dc, temperature, 300 - iconWidth - gap, mTempFont);
+        var stackGap = stackWidth > 0 ? 5 : 0;
+        var textFont = fitTextFont(dc, temperature, 300 - iconWidth - gap - stackWidth - stackGap, mTempFont);
         var textWidth = dc.getTextWidthInPixels(temperature, textFont);
-        var groupWidth = iconWidth + gap + textWidth;
+        var groupWidth = iconWidth + gap + stackWidth + stackGap + textWidth;
         var groupLeft = cx - groupWidth / 2;
         var iconX = groupLeft + iconWidth / 2;
         if (lowPower) { drawAodWeatherIcon(dc, iconX, cy - 5, textColor, weather); }
         else { drawWeatherIcon(dc, iconX, cy - 5, weather); }
+        if (stackWidth > 0) {
+            var stackLeft = groupLeft + iconWidth + gap;
+            dc.setColor(lowPower ? textColor : 0xC3C9CF, Graphics.COLOR_TRANSPARENT);
+            if (highText != null) {
+                dc.drawText(stackLeft, cy - 21, stackFont, highText, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+            }
+            if (lowText != null) {
+                dc.drawText(stackLeft, cy + 1, stackFont, lowText, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+            }
+        }
+        var textLeft = groupLeft + iconWidth + gap + stackWidth + stackGap;
         dc.setColor(textColor, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(groupLeft + iconWidth + gap, cy - 10, textFont, temperature, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
-        var textRight = groupLeft + iconWidth + gap + textWidth;
+        dc.drawText(textLeft, cy - 10, textFont, temperature, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        var textRight = textLeft + textWidth;
         var upd = weatherUpdateText();
         if (upd != null) {
-            var updCenter = groupLeft + iconWidth + gap + textWidth / 2;
+            var updCenter = textLeft + textWidth / 2;
             var updRight = updCenter + dc.getTextWidthInPixels(upd, mMetricFonts[7]) / 2;
             if (updRight > textRight) { textRight = updRight; }
             dc.setColor(lowPower ? textColor : 0x8A9099, Graphics.COLOR_TRANSPARENT);
