@@ -66,4 +66,5 @@
     <string id="WeeklyBike">Weekly bike</string>
     <string id="SkiDistance">Ski distance</string>
     <string id="SwimDistance">Swim distance</string>
+    <string id="LowTomorrow">Low/High tomorrow</string>
 </strings>
