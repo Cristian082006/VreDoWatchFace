@@ -15,7 +15,7 @@ using Toybox.WatchUi;
 using Toybox.Weather;
 
 class VreDoWatchFaceView extends WatchUi.WatchFace {
-    const APP_VERSION = "v1.7.23";
+    const APP_VERSION = "v1.7.24";
 
     // How far ahead the watch looks for the next precipitation; the likelihood thresholds
     // themselves live in WeatherClass, next to the classification they belong to.
@@ -768,6 +768,32 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         return uniformFont;
     }
 
+    // The dial numerals sit on a ring; a row of values must not run into the numerals that
+    // share its height. Returns the [left, right] limits that row has to respect.
+    function bottomRowLimits(y) {
+        var mid = 227;
+        var radius = mid - 33;
+        var numerals = ["12", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"];
+        var left = 4;
+        var right = 450;
+        for (var i = 0; i < numerals.size(); i += 1) {
+            if (i == 3) { continue; } // the date box sits there instead
+            var angle = (i * 30 - 90) * Math.PI / 180.0;
+            var nx = mid + Math.cos(angle) * radius;
+            var ny = mid + Math.sin(angle) * radius;
+            // A numeral is about 52 px tall and 60 px wide in the dial font: only the ones
+            // standing beside this row matter.
+            if (nx < mid - 40) {
+                if (ny < y - 47 || ny > y + 47) { continue; }
+                if (nx + 38 > left) { left = nx + 38; }
+            } else if (nx > mid + 40) {
+                if (ny < y - 47 || ny > y + 47) { continue; }
+                if (nx - 38 < right) { right = nx - 38; }
+            }
+        }
+        return [left, right];
+    }
+
     // Whether bottom slot `i` draws anything, decided the same way drawBottomMetrics does.
     function bottomSlotFilled(i, customComplications) {
         var cfgId = mUseConfiguredComplications && !customComplications ? mConfiguredComplications[i] : null;
@@ -817,6 +843,9 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             var center = centers[i % 3];
             var y = row == 0 ? 257 : 304;
             var bnds = bottomSlotBounds(i, customComplications);
+            var dialLimits = bottomRowLimits(y + 22);
+            if (bnds[0] < dialLimits[0]) { bnds[0] = dialLimits[0]; }
+            if (bnds[1] > dialLimits[1]) { bnds[1] = dialLimits[1]; }
             drawPackedMetricWithFont(dc, center, y + 22, slotWidths[i % 3], complicationIcon(metricIndex, icons[metricIndex]), complicationText(metricIndex, values[metricIndex]), color, lowPower ? color : metricAccent(complicationIcon(metricIndex, icons[metricIndex])), metricFont(metricIndex, uniformFont), complicationSubtitle(metricIndex), bnds, subtitlePlaceFor(metricIndex));
         }
         drawSelectedComplicationOutline(dc);
@@ -942,6 +971,9 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             var text = complicationText(metricIndex, values[metricIndex]);
             if (metricIndex == 32 && data.value != null) { text = data.value.toString(); }
             var bnds = bottomSlotBounds(index, Application.Properties.getValue("useCustomComplications") == true);
+            var dialLimits = bottomRowLimits(centerY);
+            if (bnds[0] < dialLimits[0]) { bnds[0] = dialLimits[0]; }
+            if (bnds[1] > dialLimits[1]) { bnds[1] = dialLimits[1]; }
             drawPackedMetricWithFont(dc, centerX, centerY, 86, complicationIcon(metricIndex, icons[metricIndex]), text, color,
                 lowPower ? color : metricAccent(complicationIcon(metricIndex, icons[metricIndex])), metricFont(metricIndex, uniformFont), complicationSubtitle(metricIndex), bnds, subtitlePlaceFor(metricIndex));
             return;
@@ -1230,6 +1262,12 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         var beforeWidth = subtitlePlace < 0 ? smallWidth : 0;
         var afterWidth = subtitlePlace > 0 ? smallWidth : 0;
         var selectedFont = uniformFont;
+        if (bounds != null) {
+            var room = bounds[1] - bounds[0] - (iconWidth + gap + beforeWidth + afterWidth);
+            if (dc.getTextWidthInPixels(text, selectedFont) > room) {
+                selectedFont = fitTextFont(dc, text, room, selectedFont);
+            }
+        }
         var textWidth = dc.getTextWidthInPixels(text, selectedFont);
         var groupWidth = iconWidth + gap + beforeWidth + textWidth + afterWidth;
         var groupLeft = clampGroupLeft(center, groupWidth, bounds);
@@ -1722,6 +1760,14 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         var beforeWidth = subtitlePlace < 0 ? smallWidth : 0;
         var afterWidth = subtitlePlace > 0 ? smallWidth : 0;
         var selectedFont = preferredFont;
+        // A lane can be narrower than the value (a dial numeral or a long neighbour): the value
+        // shrinks into it instead of being pushed over the line.
+        if (bounds != null) {
+            var room = bounds[1] - bounds[0] - (iconWidth + gap + beforeWidth + afterWidth);
+            if (dc.getTextWidthInPixels(text, selectedFont) > room) {
+                selectedFont = fitTextFont(dc, text, room, selectedFont);
+            }
+        }
         var textWidth = dc.getTextWidthInPixels(text, selectedFont);
         var groupWidth = iconWidth + gap + beforeWidth + textWidth + afterWidth;
         var groupLeft = clampGroupLeft(center, groupWidth, bounds);
