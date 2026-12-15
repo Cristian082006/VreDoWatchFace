@@ -15,7 +15,7 @@ using Toybox.WatchUi;
 using Toybox.Weather;
 
 class VreDoWatchFaceView extends WatchUi.WatchFace {
-    const APP_VERSION = "v1.7.25";
+    const APP_VERSION = "v1.7.26";
 
     // How far ahead the watch looks for the next precipitation; the likelihood thresholds
     // themselves live in WeatherClass, next to the classification they belong to.
@@ -826,27 +826,60 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     }
 
     function drawBottomMetrics(dc, lowPower, color, values, icons, uniformFont) {
-        var centers = [136, 227, 318];
-        var slotWidths = [90, 90, 90];
         var customComplications = Application.Properties.getValue("useCustomComplications") == true;
+        for (var row = 0; row < 2; row += 1) {
+            var y = (row == 0 ? 257 : 304) + 22;
+            // Measure the row first, then place its values as one block with equal gaps: three
+            // slots centred on their own third look lopsided as soon as one value is longer,
+            // while a centred block always reads symmetric.
+            var slots = [];
+            var widths = [];
+            var blockWidth = 0;
+            for (var c = 0; c < 3; c += 1) {
+                var i = row * 3 + c;
+                var cfgId = mUseConfiguredComplications && !customComplications ? mConfiguredComplications[i] : null;
+                var cfgValid = cfgId != null && cfgId.getType() != Complications.COMPLICATION_TYPE_INVALID;
+                if (cfgValid) { continue; } // native complications keep their own drawable
+                var metricIndex = bottomSlotIndex(i);
+                if (metricIndex < 0) { continue; }
+                if (metricIndex >= values.size()) { metricIndex = i; }
+                var icon = complicationIcon(metricIndex, icons[metricIndex]);
+                var font = metricFont(metricIndex, uniformFont);
+                var text = complicationText(metricIndex, values[metricIndex]);
+                var place = subtitlePlaceFor(metricIndex);
+                var subtitle = complicationSubtitle(metricIndex);
+                var width = (icon >= 0 ? 14 : 0) + (icon >= 0 ? 2 : 0);
+                width += dc.getTextWidthInPixels(text, font);
+                if (subtitle != null && place != 0) {
+                    width += dc.getTextWidthInPixels(subtitle, subtitleFontFor(place)) + 3;
+                }
+                slots.add(i);
+                widths.add(width);
+                blockWidth += width;
+            }
+            if (slots.size() == 0) { continue; }
+            blockWidth += (slots.size() - 1) * BOTTOM_SLOT_GAP;
+            var limits = bottomRowLimits(y);
+            var left = 227 - blockWidth / 2;
+            if (left + blockWidth > limits[1]) { left = limits[1] - blockWidth; }
+            if (left < limits[0]) { left = limits[0]; }
+            var cursor = left;
+            for (var k = 0; k < slots.size(); k += 1) {
+                var i = slots[k];
+                var metricIndex = bottomSlotIndex(i);
+                if (metricIndex >= values.size()) { metricIndex = i; }
+                var icon = complicationIcon(metricIndex, icons[metricIndex]);
+                // The lane is exactly the measured width, so the layout above stands as is.
+                drawPackedMetricWithFont(dc, cursor + widths[k] / 2, y, widths[k], icon, complicationText(metricIndex, values[metricIndex]), color, lowPower ? color : metricAccent(icon), metricFont(metricIndex, uniformFont), complicationSubtitle(metricIndex), [cursor, cursor + widths[k]], subtitlePlaceFor(metricIndex));
+                cursor += widths[k] + BOTTOM_SLOT_GAP;
+            }
+        }
         for (var i = 0; i < 6; i += 1) {
             var cfgId = mUseConfiguredComplications && !customComplications ? mConfiguredComplications[i] : null;
             var cfgValid = cfgId != null && cfgId.getType() != Complications.COMPLICATION_TYPE_INVALID;
             if (cfgValid) {
                 drawConfiguredComplication(dc, i, lowPower, color, values, icons, uniformFont);
-                continue;
             }
-            var metricIndex = bottomSlotIndex(i);
-            if (metricIndex < 0) { continue; }
-            if (metricIndex >= values.size()) { metricIndex = i; }
-            var row = i < 3 ? 0 : 1;
-            var center = centers[i % 3];
-            var y = row == 0 ? 257 : 304;
-            var bnds = bottomSlotBounds(i, customComplications);
-            var dialLimits = bottomRowLimits(y + 22);
-            if (bnds[0] < dialLimits[0]) { bnds[0] = dialLimits[0]; }
-            if (bnds[1] > dialLimits[1]) { bnds[1] = dialLimits[1]; }
-            drawPackedMetricWithFont(dc, center, y + 22, slotWidths[i % 3], complicationIcon(metricIndex, icons[metricIndex]), complicationText(metricIndex, values[metricIndex]), color, lowPower ? color : metricAccent(complicationIcon(metricIndex, icons[metricIndex])), metricFont(metricIndex, uniformFont), complicationSubtitle(metricIndex), bnds, subtitlePlaceFor(metricIndex));
         }
         drawSelectedComplicationOutline(dc);
     }
