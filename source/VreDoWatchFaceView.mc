@@ -15,7 +15,7 @@ using Toybox.WatchUi;
 using Toybox.Weather;
 
 class VreDoWatchFaceView extends WatchUi.WatchFace {
-    const APP_VERSION = "v1.7.24";
+    const APP_VERSION = "v1.7.25";
 
     // How far ahead the watch looks for the next precipitation; the likelihood thresholds
     // themselves live in WeatherClass, next to the classification they belong to.
@@ -1244,11 +1244,14 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
 
     // Keep an overlong complication inside its own lane: shift it right/left so it
     // does not cross into the neighbouring slot (bounds = [minLeft, maxRight]).
+    // Keep an overlong group inside its lane. The right edge is applied last on purpose: when a
+    // lane is narrower than the value, a dial numeral on that side wins over the gap towards the
+    // neighbour, because the value must never be read together with a numeral.
     function clampGroupLeft(center, groupWidth, bounds) {
         var groupLeft = center - groupWidth / 2;
         if (bounds != null) {
-            if (groupLeft + groupWidth > bounds[1]) { groupLeft = bounds[1] - groupWidth; }
             if (groupLeft < bounds[0]) { groupLeft = bounds[0]; }
+            if (groupLeft + groupWidth > bounds[1]) { groupLeft = bounds[1] - groupWidth; }
         }
         return groupLeft;
     }
@@ -1262,12 +1265,6 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         var beforeWidth = subtitlePlace < 0 ? smallWidth : 0;
         var afterWidth = subtitlePlace > 0 ? smallWidth : 0;
         var selectedFont = uniformFont;
-        if (bounds != null) {
-            var room = bounds[1] - bounds[0] - (iconWidth + gap + beforeWidth + afterWidth);
-            if (dc.getTextWidthInPixels(text, selectedFont) > room) {
-                selectedFont = fitTextFont(dc, text, room, selectedFont);
-            }
-        }
         var textWidth = dc.getTextWidthInPixels(text, selectedFont);
         var groupWidth = iconWidth + gap + beforeWidth + textWidth + afterWidth;
         var groupLeft = clampGroupLeft(center, groupWidth, bounds);
@@ -1760,14 +1757,6 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         var beforeWidth = subtitlePlace < 0 ? smallWidth : 0;
         var afterWidth = subtitlePlace > 0 ? smallWidth : 0;
         var selectedFont = preferredFont;
-        // A lane can be narrower than the value (a dial numeral or a long neighbour): the value
-        // shrinks into it instead of being pushed over the line.
-        if (bounds != null) {
-            var room = bounds[1] - bounds[0] - (iconWidth + gap + beforeWidth + afterWidth);
-            if (dc.getTextWidthInPixels(text, selectedFont) > room) {
-                selectedFont = fitTextFont(dc, text, room, selectedFont);
-            }
-        }
         var textWidth = dc.getTextWidthInPixels(text, selectedFont);
         var groupWidth = iconWidth + gap + beforeWidth + textWidth + afterWidth;
         var groupLeft = clampGroupLeft(center, groupWidth, bounds);
