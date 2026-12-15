@@ -141,6 +141,10 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     // not a network call. Re-read it once a minute so a fresh observation (rain chance
     // included) shows up on the next redraw instead of minutes later. When no snapshot
     // arrived yet, retry soon instead of caching the empty result for a whole minute.
+    // Free space kept between the contents of two neighbouring bottom slots, so two long
+    // values never look like one. Only internal edges get it; an empty neighbour gives its
+    // room to the slot next to it.
+    const BOTTOM_SLOT_GAP = 9;
     const WEATHER_REFRESH_MS = 60000;
     const WEATHER_RETRY_MS = 5000;
     const POSITION_REFRESH_MS = 300000;
@@ -698,6 +702,37 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         return uniformFont;
     }
 
+    // Whether bottom slot `i` draws anything, decided the same way drawBottomMetrics does.
+    function bottomSlotFilled(i, customComplications) {
+        var cfgId = mUseConfiguredComplications && !customComplications ? mConfiguredComplications[i] : null;
+        if (cfgId != null && cfgId.getType() != Complications.COMPLICATION_TYPE_INVALID) { return true; }
+        return bottomSlotIndex(i) >= 0;
+    }
+
+    // Room a bottom slot may use: from the middle of the empty space towards the nearest
+    // filled neighbour on each side (a gap short of it), or to the display edge when there
+    // is none. Values are centred in their third, so this only bites when they grow.
+    function bottomSlotBounds(i, customComplications) {
+        var centers = [136, 227, 318];
+        var slot = i % 3;
+        var row = i < 3 ? 0 : 1;
+        var left = 4;
+        for (var l = slot - 1; l >= 0; l -= 1) {
+            if (bottomSlotFilled(row * 3 + l, customComplications)) {
+                left = (centers[l] + centers[slot]) / 2 + BOTTOM_SLOT_GAP;
+                break;
+            }
+        }
+        var right = 450;
+        for (var r = slot + 1; r < 3; r += 1) {
+            if (bottomSlotFilled(row * 3 + r, customComplications)) {
+                right = (centers[slot] + centers[r]) / 2 - BOTTOM_SLOT_GAP;
+                break;
+            }
+        }
+        return [left, right];
+    }
+
     function drawBottomMetrics(dc, lowPower, color, values, icons, uniformFont) {
         var centers = [136, 227, 318];
         var slotWidths = [90, 90, 90];
@@ -715,7 +750,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             var row = i < 3 ? 0 : 1;
             var center = centers[i % 3];
             var y = row == 0 ? 257 : 304;
-            var bnds = centers[i % 3] < 181 ? [4, 181] : (centers[i % 3] < 272 ? [181, 272] : [272, 450]);
+            var bnds = bottomSlotBounds(i, customComplications);
             drawPackedMetricWithFont(dc, center, y + 22, slotWidths[i % 3], complicationIcon(metricIndex, icons[metricIndex]), complicationText(metricIndex, values[metricIndex]), color, lowPower ? color : metricAccent(complicationIcon(metricIndex, icons[metricIndex])), metricFont(metricIndex, uniformFont), complicationSubtitle(metricIndex), bnds, subtitlePlaceFor(metricIndex));
         }
         drawSelectedComplicationOutline(dc);
@@ -840,7 +875,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             // VO2max run and bike have different values: take the complication's own value.
             var text = complicationText(metricIndex, values[metricIndex]);
             if (metricIndex == 32 && data.value != null) { text = data.value.toString(); }
-            var bnds = centerX < 181 ? [4, 181] : (centerX < 272 ? [181, 272] : [272, 450]);
+            var bnds = bottomSlotBounds(index, Application.Properties.getValue("useCustomComplications") == true);
             drawPackedMetricWithFont(dc, centerX, centerY, 86, complicationIcon(metricIndex, icons[metricIndex]), text, color,
                 lowPower ? color : metricAccent(complicationIcon(metricIndex, icons[metricIndex])), metricFont(metricIndex, uniformFont), complicationSubtitle(metricIndex), bnds, subtitlePlaceFor(metricIndex));
             return;
