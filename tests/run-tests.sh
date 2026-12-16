@@ -15,8 +15,10 @@ KEY="${CIQ_KEY:-$HOME/.garmin-keys/vredo_key.der}"
 cd "$(dirname "$0")/.." || exit 1
 
 echo "== building the test build (real source/ + tests/) =="
+rm -f /tmp/VreDoTests.prg
 "$SDK/bin/monkeyc" -t -d fenix847mm -f tests/monkey-test.jungle -o /tmp/VreDoTests.prg \
     -y "$KEY" -w 2>&1 | grep -E "BUILD|ERROR" || true
+# A failed build must not fall back to the binary of a previous run.
 [ -f /tmp/VreDoTests.prg ] || { echo "build failed"; exit 1; }
 
 echo "== starting the simulator =="

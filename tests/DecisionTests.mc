@@ -356,6 +356,22 @@ module DecisionTests {
         check(rSky[:whenLabel].equals("Cloudy"), "the sky was not taken from the nearest hour");
         checkDecision("sky fallback", oldWet, dryHours, [], rSky);
 
+        // A day the provider calls "cloudy, 33 %" is a day of rain: the wearer expects on the
+        // wrist what the forecast app shows. The percentage shown is the announced day's own.
+        var days30 = [{:t => 5 * 86400, :c => Weather.CONDITION_CLOUDY, :p => 33}];
+        var flatHours = [{:t => 3600, :c => Weather.CONDITION_CLOUDY, :p => 0, :h => "22:00"}];
+        var rDay = WeatherClass.decide(cloudy, flatHours, days30, WINDOW);
+        check(rDay[:when] != null && rDay[:when].equals("in 5d"), "a 33 % day was not announced");
+        check(rDay[:whenLabel] != null && rDay[:whenLabel].equals("Rain"), "the day is not labelled rain");
+        check(rDay[:chance] != null && rDay[:chance] == 33, "the percentage does not belong to the day");
+        checkDecision("33% day", cloudy, flatHours, days30, rDay);
+
+        // Below the threshold the day still says nothing.
+        var daysQuiet = [{:t => 5 * 86400, :c => Weather.CONDITION_CLOUDY, :p => 20}];
+        var rQuiet = WeatherClass.decide(cloudy, flatHours, daysQuiet, WINDOW);
+        check(rQuiet[:when] == null, "a 20 % day was announced as rain");
+        checkDecision("20% day", cloudy, flatHours, daysQuiet, rQuiet);
+
         logger.debug("regressions checked");
         return true;
     }

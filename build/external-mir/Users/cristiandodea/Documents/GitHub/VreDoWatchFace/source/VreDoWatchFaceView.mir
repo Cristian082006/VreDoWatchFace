@@ -71,7 +71,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     <init> {
     }
     [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceView.mc"; @line = 18; @position = 10; @symbol_constdef = [APP_VERSION,18,10,21]; ]
-    const APP_VERSION = "v1.7.35";
+    const APP_VERSION = "v1.7.36";
     [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceView.mc"; @line = 22; @position = 10; @symbol_constdef = [PRECIP_WINDOW_HOURS,22,10,29]; ]
     const PRECIP_WINDOW_HOURS = 12;
     [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceView.mc"; @line = 23; @position = 8; @symbol_vardef = [mEditMode,23,8,17]; ]
