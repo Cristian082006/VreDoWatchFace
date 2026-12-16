@@ -15,7 +15,7 @@ using Toybox.WatchUi;
 using Toybox.Weather;
 
 class VreDoWatchFaceView extends WatchUi.WatchFace {
-    const APP_VERSION = "v1.7.29";
+    const APP_VERSION = "v1.7.32";
 
     // How far ahead the watch looks for the next precipitation; the likelihood thresholds
     // themselves live in WeatherClass, next to the classification they belong to.
@@ -254,15 +254,15 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         return (meters / 1000.0).format("%.1f") + "km";
     }
 
-    // Rain chance for the slot. When Garmin sends no percentage at all but does send the
-    // conditions, show what the sky is doing instead of a bare "--%".
-    function rainChanceText(current) {
+    // Rain chance for the slot. When there is no percentage at all, name the sky instead of a
+    // bare "--%", but only with what the observation is still allowed to say: a stale one that
+    // spoke of precipitation may describe a shower that is already over, so it names nothing.
+    function rainChanceText() {
         var decision = mWeatherDecision;
         var chance = decision == null ? null : decision[:chance];
         if (chance != null) { return chance.format("%d") + "%"; }
-        if (current == null) { return "--%"; }
-        var label = current.condition == null ? null : WeatherClass.label(current.condition);
-        return label == null ? "Dry" : label;
+        var label = decision == null ? null : decision[:currentLabel];
+        return label == null ? "--%" : label;
     }
 
     function weatherUpdateText() {
@@ -386,6 +386,19 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     function rainAtLabel() {
         if (mRainAt == null || mRainAt.equals("--:--")) { return null; }
         return mRainAt;
+    }
+
+    // The small text that belongs to the rain-chance percentage: the hour of the same
+    // forecast entry, or the word for a percentage that is about this moment ("now") or the
+    // next few hours ("soon"), since neither of those has an hour to print. "--:--" only when
+    // nothing at all is known.
+    function rainAtText(decision) {
+        if (decision == null) { return "--:--"; }
+        var hour = decision[:hour];
+        if (hour != null) { return hour; }
+        var when = decision[:when];
+        if (when != null && (when.equals("now") || when.equals("soon"))) { return when; }
+        return "--:--";
     }
 
     function precipForecastInfo() {
@@ -599,7 +612,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     function buildMetricValues() {
         mWeatherDecision = weatherDecision();
         var precipInfo = precipForecastInfo();
-        mRainAt = mWeatherDecision[:hour] == null ? "--:--" : mWeatherDecision[:hour];
+        mRainAt = rainAtText(mWeatherDecision);
         mRainLabel = mWeatherDecision[:kind];
         var sportTotals = sportDistanceTotals();
         mPrecipWhen = precipInfo[:when];
@@ -627,7 +640,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         var pressure = current == null ? null : current.pressure;
         var uv = current == null ? null : current.uvIndex;
         var cloud = current == null ? null : current.cloudCover;
-        var values = [grouped(monitor.steps), value(heartRate, "--") + "bpm", altitude == null ? "--" : altitude.format("%d") + "m", grouped(activeCalories(monitor.calories)), weeklyMinutes, (stats.battery == null ? "--" : stats.battery.format("%d")) + "%", value(useOwm() && owmTemp != null ? owmTemp.toNumber() : (current == null ? null : current.temperature), "--") + "°", lowHighText(low, high), rainChanceText(current), wind == null ? "--km/h" : (wind * 3.6).format("%d") + "km/h", value(useOwm() && owmHum != null ? owmHum.toNumber() : (current == null ? null : current.relativeHumidity), "--") + "%", dayOfWeekText(), value(monitor.calories, "--") + "kcal", distanceText(monitor.distance), value(monitor.floorsClimbed, "--"), value(monitor.floorsClimbedGoal, "--"), (monitor.activeMinutesDay == null || monitor.activeMinutesDay.total == null) ? "--m" : monitor.activeMinutesDay.total.format("%d") + "m", "--", value(monitor.respirationRate, "--") + "br", value(monitor.stressScore, "--"), recoveryText(monitor.timeToRecovery), value(current == null ? null : current.feelsLikeTemperature, "--") + "°", value(current == null ? null : current.dewPoint, "--") + "°", value(uv, "--") + " UV", pressureText(), value(cloud, "--") + "%", value(current == null ? null : current.windBearing, "--") + "°", value(monitor.stepGoal, "--"), value(monitor.floorsDescended, "--"), value(monitor.metersClimbed, "--") + "m",
+        var values = [grouped(monitor.steps), value(heartRate, "--") + "bpm", altitude == null ? "--" : altitude.format("%d") + "m", grouped(activeCalories(monitor.calories)), weeklyMinutes, (stats.battery == null ? "--" : stats.battery.format("%d")) + "%", value(useOwm() && owmTemp != null ? owmTemp.toNumber() : (current == null ? null : current.temperature), "--") + "°", lowHighText(low, high), rainChanceText(), wind == null ? "--km/h" : (wind * 3.6).format("%d") + "km/h", value(useOwm() && owmHum != null ? owmHum.toNumber() : (current == null ? null : current.relativeHumidity), "--") + "%", dayOfWeekText(), value(monitor.calories, "--") + "kcal", distanceText(monitor.distance), value(monitor.floorsClimbed, "--"), value(monitor.floorsClimbedGoal, "--"), (monitor.activeMinutesDay == null || monitor.activeMinutesDay.total == null) ? "--m" : monitor.activeMinutesDay.total.format("%d") + "m", "--", value(monitor.respirationRate, "--") + "br", value(monitor.stressScore, "--"), recoveryText(monitor.timeToRecovery), value(current == null ? null : current.feelsLikeTemperature, "--") + "°", value(current == null ? null : current.dewPoint, "--") + "°", value(uv, "--") + " UV", pressureText(), value(cloud, "--") + "%", value(current == null ? null : current.windBearing, "--") + "°", value(monitor.stepGoal, "--"), value(monitor.floorsDescended, "--"), value(monitor.metersClimbed, "--") + "m",
             bodyBatteryText(),
             spo2Text(),
             vo2maxText(),
@@ -1832,9 +1845,9 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         drawWindIcon(dc, 277, 143, windColor);
         drawText(dc, 332, 143, windText + "km/h", mSmallFont, detailColor);
 
-        var rain = rainChanceText(weather);
+        var rain = rainChanceText();
         var decision = weatherDecision();
-        var rainAt = decision[:hour] == null ? "--:--" : decision[:hour];
+        var rainAt = rainAtText(decision);
         drawDropIcon(dc, 177, 162, windColor);
         drawText(dc, 226, 162, rain, mSmallFont, detailColor);
         drawDropIcon(dc, 277, 162, windColor);
@@ -2771,12 +2784,22 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     // Turns Garmin's weather into the plain records WeatherClass.decide works on, so the
     // percentage and hour of the rain-chance slot and the precipitation forecast all come
     // from one decision.
+    // Garmin hands over the last observation its provider stored, not a live reading, so the
+    // age decides how much the condition is allowed to say. An old one can still describe the
+    // sky, but it cannot claim that precipitation is falling right now.
+    function observationIsStale(weather) {
+        if (weather == null || weather.observationTime == null) { return false; }
+        var age = Time.now().value() - weather.observationTime.value();
+        return age > WeatherClass.STALE_SECONDS;
+    }
+
     function weatherDecision() {
         var weather = getWeatherSnapshot();
         var location = weather == null ? null : weather.observationLocationPosition;
         var current = null;
         if (weather != null) {
-            current = {:c => weather.condition, :p => weather.precipitationChance};
+            current = {:c => weather.condition, :p => weather.precipitationChance,
+                :stale => observationIsStale(weather)};
         }
         var now = Time.now();
         var hours = [];
