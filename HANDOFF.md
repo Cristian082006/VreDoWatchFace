@@ -41,6 +41,27 @@ Developer key (persistent): `~/.garmin-keys/vredo_key.der` (+ `.pem`). NEVER reg
 - Recovery time: hours if >= 120 min (values > 5000 treated as seconds).
 - Race predictors shown in minutes. Weekly run/bike in km. Sunrise/sunset, pace predictors, golf, forecast 1-3 day, current-temp removed from Data menu; single "blank" (INVALID) entry at top of each slot list.
 
+## Unit tests (WeatherClass)
+
+`tests/` holds a Monkey C unit-test build for the one decision both weather slots share:
+
+- `tests/DecisionTests.mc` — a `module DecisionTests` with three `(:test)` functions (helpers must be
+  module functions, not class methods, or the generated harness cannot find them):
+  `testEveryCondition` runs the full matrix (every Garmin condition × percentage × stale × 5 hour
+  shapes × 4 day shapes, 15 680 cases), `testRandomForecasts` fuzzes 4 000 generated observations and
+  forecast lists, `testReportedOnTheWrist` keeps the two bugs seen on the wrist as regressions.
+  The invariants checked: the percentage is never invented (it must exist in the inputs), a degraded
+  observation (stale, or announcing precipitation with 0 %) never says "now"/"soon", the hour belongs
+  to the entry the percentage came from, days are only announced when no hour qualified, `kind` and
+  `whenLabel` always agree, and `decide()` is deterministic.
+- `tests/monkey-test.jungle` + `tests/manifest-test.xml` — a separate test build that compiles the
+  **real** `../source` (so it cannot drift from the app) plus `tests/`. Never used by the app build.
+- `./tests/run-tests.sh` — builds it, restarts the simulator, runs it, prints the RESULTS block.
+  `monkeydo -t` exits 1 whether the tests pass or fail, so the verdict is the RESULTS block.
+
+The same `WeatherClass.mc` file ships in MultiData; a change here should be copied there and the
+suite re-run against this copy.
+
 ## Store materials
 `/private/tmp/vredo_store/`: `screenshot_analog_454.jpg` (36 KB), `screenshot_digital_454.jpg` (36 KB), `cover_1080.jpg` (111 KB) — all < 150 KB; `description.txt`; `settings.html`.
 Dashboard: Add New App → upload `/private/tmp/VreDo-fenix8-release.iq`, images from vredo_store, description from description.txt, additional info link = settings page URL.

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Manifest of the unit-test build only: a tiny watch-face shell that the test runner loads.
+     The app manifest (../manifest.xml) is not touched by it. -->
+<iq:manifest xmlns:iq="http://www.garmin.com/xml/connectiq" version="3">
+    <iq:application id="0A0B0C0D-1111-2222-3333-444455556666"
+                    type="watchface"
+                    name="@Strings.VreDo"
+                    entry="TestApp"
+                    minApiLevel="5.1.0">
+        <iq:products>
+            <iq:product id="fenix847mm" />
+        </iq:products>
+        <!-- Same permissions as the app: the sources under test are compiled by this build. -->
+        <iq:permissions>
+            <iq:uses-permission id="Positioning" />
+            <iq:uses-permission id="SensorHistory" />
+            <iq:uses-permission id="UserProfile" />
+            <iq:uses-permission id="ComplicationSubscriber" />
+            <iq:uses-permission id="Background" />
+            <iq:uses-permission id="Communications" />
+        </iq:permissions>
+        <iq:languages><iq:language>eng</iq:language></iq:languages>
+    </iq:application>
+</iq:manifest>

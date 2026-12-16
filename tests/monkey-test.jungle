@@ -1,0 +1,5 @@
+# Unit-test build (paths are relative to this file): the real ../source, so the tests always
+# run against the same WeatherClass.mc the watch face ships, plus this folder's tests.
+project.manifest = manifest-test.xml
+base.sourcePath = ../source;.
+base.resourcePath = ../resources
