@@ -15,7 +15,7 @@ using Toybox.WatchUi;
 using Toybox.Weather;
 
 class VreDoWatchFaceView extends WatchUi.WatchFace {
-    const APP_VERSION = "v1.7.26";
+    const APP_VERSION = "v1.7.27";
 
     // How far ahead the watch looks for the next precipitation; the likelihood thresholds
     // themselves live in WeatherClass, next to the classification they belong to.
@@ -144,7 +144,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     // Free space kept between the contents of two neighbouring bottom slots, so two long
     // values never look like one. Only internal edges get it; an empty neighbour gives its
     // room to the slot next to it.
-    const BOTTOM_SLOT_GAP = 9;
+    const BOTTOM_SLOT_GAP = 12;
     const WEATHER_REFRESH_MS = 60000;
     const WEATHER_RETRY_MS = 5000;
     const POSITION_REFRESH_MS = 300000;
@@ -848,7 +848,8 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
                 var text = complicationText(metricIndex, values[metricIndex]);
                 var place = subtitlePlaceFor(metricIndex);
                 var subtitle = complicationSubtitle(metricIndex);
-                var width = (icon >= 0 ? 14 : 0) + (icon >= 0 ? 2 : 0);
+                var width = iconBoxWidth(icon);
+                if (width > 0) { width += 2; }
                 width += dc.getTextWidthInPixels(text, font);
                 if (subtitle != null && place != 0) {
                     width += dc.getTextWidthInPixels(subtitle, subtitleFontFor(place)) + 3;
@@ -1277,6 +1278,23 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
 
     // Keep an overlong complication inside its own lane: shift it right/left so it
     // does not cross into the neighbouring slot (bounds = [minLeft, maxRight]).
+    // Width each metric icon really paints: they are drawn around their centre, and several
+    // of them are wider than the old 14 px box, so a fixed box made two neighbouring slots look
+    // glued together. The value is the drawn width in the 454 px space.
+    function iconBoxWidth(icon) {
+        if (icon < 0) { return 0; }
+        if (icon == 4) { return 25; }   // flame
+        if (icon == 5) { return 26; }   // mountain
+        if (icon == 6) { return 15; }   // battery
+        if (icon == 15) { return 15; }  // body battery
+        if (icon == 16) { return 13; }  // drop
+        if (icon == 17) { return 11; }  // thermometer
+        if (icon == 19) { return 23; }  // wind
+        if (icon == 21) { return 18; }  // route
+        if (icon == 22) { return 19; }  // stairs
+        return 21;
+    }
+
     // Keep an overlong group inside its lane. The right edge is applied last on purpose: when a
     // lane is narrower than the value, a dial numeral on that side wins over the gap towards the
     // neighbour, because the value must never be read together with a numeral.
@@ -1290,7 +1308,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     }
 
     function drawPackedWeatherDetail(dc, center, y, slotWidth, kind, text, color, iconColor, uniformFont, subtitle, bounds, subtitlePlace) {
-        var iconWidth = kind >= 0 ? 14 : 0;
+        var iconWidth = iconBoxWidth(kind);
         var gap = iconWidth > 0 ? 2 : 0;
         var smallGap = subtitle != null && subtitlePlace != 0 ? 3 : 0;
         var smallFont = subtitleFontFor(subtitlePlace);
@@ -1782,7 +1800,7 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
 
     function drawPackedMetricWithFont(dc, center, y, slotWidth, icon, text, color, accent, preferredFont, subtitle, bounds, subtitlePlace) {
         // Measure each changing value and fit it after the icon inside its own column.
-        var iconWidth = icon >= 0 ? 14 : 0;
+        var iconWidth = iconBoxWidth(icon);
         var gap = iconWidth > 0 ? 2 : 0;
         var smallGap = subtitle != null && subtitlePlace != 0 ? 3 : 0;
         var smallFont = subtitleFontFor(subtitlePlace);
