@@ -1184,7 +1184,7 @@ class VreDoSettingsData {
     function options() {
 _Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_199_30_201_4_start:
 [ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 200 8 ]
-        %tmp.1 = newa 38;
+        %tmp.1 = newa 49;
         %tmp.2 = "None";
         %tmp.3 = dup %tmp.1;
         %tmp.4 = aputv %tmp.3 0 %tmp.2;
@@ -1299,7 +1299,40 @@ _Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc
         %tmp.113 = "Notifications";
         %tmp.114 = dup %tmp.112;
         %tmp.115 = aputv %tmp.114 37 %tmp.113;
-        ret %tmp.115;
+        %tmp.116 = "5K time";
+        %tmp.117 = dup %tmp.115;
+        %tmp.118 = aputv %tmp.117 38 %tmp.116;
+        %tmp.119 = "10K time";
+        %tmp.120 = dup %tmp.118;
+        %tmp.121 = aputv %tmp.120 39 %tmp.119;
+        %tmp.122 = "Half marathon";
+        %tmp.123 = dup %tmp.121;
+        %tmp.124 = aputv %tmp.123 40 %tmp.122;
+        %tmp.125 = "Marathon";
+        %tmp.126 = dup %tmp.124;
+        %tmp.127 = aputv %tmp.126 41 %tmp.125;
+        %tmp.128 = "Sleep score";
+        %tmp.129 = dup %tmp.127;
+        %tmp.130 = aputv %tmp.129 42 %tmp.128;
+        %tmp.131 = "Training status";
+        %tmp.132 = dup %tmp.130;
+        %tmp.133 = aputv %tmp.132 43 %tmp.131;
+        %tmp.134 = "Weekly run";
+        %tmp.135 = dup %tmp.133;
+        %tmp.136 = aputv %tmp.135 44 %tmp.134;
+        %tmp.137 = "Weekly bike";
+        %tmp.138 = dup %tmp.136;
+        %tmp.139 = aputv %tmp.138 45 %tmp.137;
+        %tmp.140 = "Ski distance";
+        %tmp.141 = dup %tmp.139;
+        %tmp.142 = aputv %tmp.141 46 %tmp.140;
+        %tmp.143 = "Swim distance";
+        %tmp.144 = dup %tmp.142;
+        %tmp.145 = aputv %tmp.144 47 %tmp.143;
+        %tmp.146 = "Low/High tomorrow";
+        %tmp.147 = dup %tmp.145;
+        %tmp.148 = aputv %tmp.147 48 %tmp.146;
+        ret %tmp.148;
 _Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_199_30_201_4_stop:
     }
     [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 203; @symbol_functiondef = [optionIdentifiers,203,20,37]; ]
@@ -1307,7 +1340,7 @@ _Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc
     function optionIdentifiers() {
 _Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_203_40_205_4_start:
 [ "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc" 204 8 ]
-        %tmp.1 = newa 38;
+        %tmp.1 = newa 49;
         %tmp.3 = const :option0;
         symbol [ option0 %tmp.3 204 17 24 const ];
         %tmp.4 = dup %tmp.1;
@@ -1460,7 +1493,51 @@ _Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc
         symbol [ option37 %tmp.151 204 414 422 const ];
         %tmp.152 = dup %tmp.149;
         %tmp.153 = aputv %tmp.152 37 %tmp.151;
-        ret %tmp.153;
+        %tmp.155 = const :option38;
+        symbol [ option38 %tmp.155 204 425 433 const ];
+        %tmp.156 = dup %tmp.153;
+        %tmp.157 = aputv %tmp.156 38 %tmp.155;
+        %tmp.159 = const :option39;
+        symbol [ option39 %tmp.159 204 436 444 const ];
+        %tmp.160 = dup %tmp.157;
+        %tmp.161 = aputv %tmp.160 39 %tmp.159;
+        %tmp.163 = const :option40;
+        symbol [ option40 %tmp.163 204 447 455 const ];
+        %tmp.164 = dup %tmp.161;
+        %tmp.165 = aputv %tmp.164 40 %tmp.163;
+        %tmp.167 = const :option41;
+        symbol [ option41 %tmp.167 204 458 466 const ];
+        %tmp.168 = dup %tmp.165;
+        %tmp.169 = aputv %tmp.168 41 %tmp.167;
+        %tmp.171 = const :option42;
+        symbol [ option42 %tmp.171 204 469 477 const ];
+        %tmp.172 = dup %tmp.169;
+        %tmp.173 = aputv %tmp.172 42 %tmp.171;
+        %tmp.175 = const :option43;
+        symbol [ option43 %tmp.175 204 480 488 const ];
+        %tmp.176 = dup %tmp.173;
+        %tmp.177 = aputv %tmp.176 43 %tmp.175;
+        %tmp.179 = const :option44;
+        symbol [ option44 %tmp.179 204 491 499 const ];
+        %tmp.180 = dup %tmp.177;
+        %tmp.181 = aputv %tmp.180 44 %tmp.179;
+        %tmp.183 = const :option45;
+        symbol [ option45 %tmp.183 204 502 510 const ];
+        %tmp.184 = dup %tmp.181;
+        %tmp.185 = aputv %tmp.184 45 %tmp.183;
+        %tmp.187 = const :option46;
+        symbol [ option46 %tmp.187 204 513 521 const ];
+        %tmp.188 = dup %tmp.185;
+        %tmp.189 = aputv %tmp.188 46 %tmp.187;
+        %tmp.191 = const :option47;
+        symbol [ option47 %tmp.191 204 524 532 const ];
+        %tmp.192 = dup %tmp.189;
+        %tmp.193 = aputv %tmp.192 47 %tmp.191;
+        %tmp.195 = const :option48;
+        symbol [ option48 %tmp.195 204 535 543 const ];
+        %tmp.196 = dup %tmp.193;
+        %tmp.197 = aputv %tmp.196 48 %tmp.195;
+        ret %tmp.197;
 _Users_cristiandodea_Documents_GitHub_VreDoWatchFace_source_VreDoWatchFaceApp_mc_203_40_205_4_stop:
     }
     [ @file = "/Users/cristiandodea/Documents/GitHub/VreDoWatchFace/source/VreDoWatchFaceApp.mc"; @line = 207; @symbol_functiondef = [optionIdentifier,207,20,36]; @symbol_param<0> = [index,207,37,42]; ]

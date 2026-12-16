@@ -15,7 +15,7 @@ using Toybox.WatchUi;
 using Toybox.Weather;
 
 class VreDoWatchFaceView extends WatchUi.WatchFace {
-    const APP_VERSION = "v1.7.27";
+    const APP_VERSION = "v1.7.28";
 
     // How far ahead the watch looks for the next precipitation; the likelihood thresholds
     // themselves live in WeatherClass, next to the classification they belong to.
@@ -145,6 +145,13 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     // values never look like one. Only internal edges get it; an empty neighbour gives its
     // room to the slot next to it.
     const BOTTOM_SLOT_GAP = 12;
+    // Smallest gap the block layout falls back to before a row is allowed to give up font size.
+    const BOTTOM_SLOT_GAP_MIN = 8;
+    // Half the room a dial numeral keeps free for itself: vertically the band it paints, so a
+    // row one band above still gets the full width, and horizontally a little more than half
+    // its glyph, so a long value stops before the digits instead of running under them.
+    const NUMERAL_CLEAR_Y = 40;
+    const NUMERAL_CLEAR_X = 40;
     const WEATHER_REFRESH_MS = 60000;
     const WEATHER_RETRY_MS = 5000;
     const POSITION_REFRESH_MS = 300000;
@@ -781,14 +788,15 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             var angle = (i * 30 - 90) * Math.PI / 180.0;
             var nx = mid + Math.cos(angle) * radius;
             var ny = mid + Math.sin(angle) * radius;
-            // A numeral is about 52 px tall and 60 px wide in the dial font: only the ones
-            // standing beside this row matter.
+            // A numeral is about 42 px tall in the dial font, and a value is about 26 px: a
+            // numeral only stands in the way when those two bands really touch, not when its
+            // centre is merely near the row (a numeral one band above leaves the width free).
             if (nx < mid - 40) {
-                if (ny < y - 47 || ny > y + 47) { continue; }
-                if (nx + 38 > left) { left = nx + 38; }
+                if (ny < y - NUMERAL_CLEAR_Y || ny > y + NUMERAL_CLEAR_Y) { continue; }
+                if (nx + NUMERAL_CLEAR_X > left) { left = nx + NUMERAL_CLEAR_X; }
             } else if (nx > mid + 40) {
-                if (ny < y - 47 || ny > y + 47) { continue; }
-                if (nx - 38 < right) { right = nx - 38; }
+                if (ny < y - NUMERAL_CLEAR_Y || ny > y + NUMERAL_CLEAR_Y) { continue; }
+                if (nx - NUMERAL_CLEAR_X < right) { right = nx - NUMERAL_CLEAR_X; }
             }
         }
         return [left, right];
@@ -825,6 +833,41 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
         return [left, right];
     }
 
+    // Which slots of a bottom row draw and how wide each value is, plus the whole row width
+    // with `gap` px between neighbours. `rowFont` overrides the shared font when a row has to
+    // give up one size to stay clear of the dial numerals.
+    function measureBottomRow(dc, row, values, icons, uniformFont, gap, rowFont) {
+        var customComplications = Application.Properties.getValue("useCustomComplications") == true;
+        var slots = [];
+        var widths = [];
+        for (var c = 0; c < 3; c += 1) {
+            var i = row * 3 + c;
+            var cfgId = mUseConfiguredComplications && !customComplications ? mConfiguredComplications[i] : null;
+            var cfgValid = cfgId != null && cfgId.getType() != Complications.COMPLICATION_TYPE_INVALID;
+            if (cfgValid) { continue; } // native complications keep their own drawable
+            var metricIndex = bottomSlotIndex(i);
+            if (metricIndex < 0) { continue; }
+            if (metricIndex >= values.size()) { metricIndex = i; }
+            var icon = complicationIcon(metricIndex, icons[metricIndex]);
+            var font = metricFont(metricIndex, rowFont != null ? rowFont : uniformFont);
+            var text = complicationText(metricIndex, values[metricIndex]);
+            var place = subtitlePlaceFor(metricIndex);
+            var subtitle = complicationSubtitle(metricIndex);
+            var width = iconBoxWidth(icon);
+            if (width > 0) { width += 2; }
+            width += dc.getTextWidthInPixels(text, font);
+            if (subtitle != null && place != 0) {
+                width += dc.getTextWidthInPixels(subtitle, subtitleFontFor(place)) + 3;
+            }
+            slots.add(i);
+            widths.add(width);
+        }
+        var total = 0;
+        for (var k = 0; k < widths.size(); k += 1) { total += widths[k]; }
+        if (slots.size() > 1) { total += (slots.size() - 1) * gap; }
+        return [slots, widths, total];
+    }
+
     function drawBottomMetrics(dc, lowPower, color, values, icons, uniformFont) {
         var customComplications = Application.Properties.getValue("useCustomComplications") == true;
         for (var row = 0; row < 2; row += 1) {
@@ -832,38 +875,50 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             // Measure the row first, then place its values as one block with equal gaps: three
             // slots centred on their own third look lopsided as soon as one value is longer,
             // while a centred block always reads symmetric.
-            var slots = [];
-            var widths = [];
-            var blockWidth = 0;
-            for (var c = 0; c < 3; c += 1) {
-                var i = row * 3 + c;
-                var cfgId = mUseConfiguredComplications && !customComplications ? mConfiguredComplications[i] : null;
-                var cfgValid = cfgId != null && cfgId.getType() != Complications.COMPLICATION_TYPE_INVALID;
-                if (cfgValid) { continue; } // native complications keep their own drawable
-                var metricIndex = bottomSlotIndex(i);
-                if (metricIndex < 0) { continue; }
-                if (metricIndex >= values.size()) { metricIndex = i; }
-                var icon = complicationIcon(metricIndex, icons[metricIndex]);
-                var font = metricFont(metricIndex, uniformFont);
-                var text = complicationText(metricIndex, values[metricIndex]);
-                var place = subtitlePlaceFor(metricIndex);
-                var subtitle = complicationSubtitle(metricIndex);
-                var width = iconBoxWidth(icon);
-                if (width > 0) { width += 2; }
-                width += dc.getTextWidthInPixels(text, font);
-                if (subtitle != null && place != 0) {
-                    width += dc.getTextWidthInPixels(subtitle, subtitleFontFor(place)) + 3;
-                }
-                slots.add(i);
-                widths.add(width);
-                blockWidth += width;
-            }
-            if (slots.size() == 0) { continue; }
-            blockWidth += (slots.size() - 1) * BOTTOM_SLOT_GAP;
             var limits = bottomRowLimits(y);
+            var span = limits[1] - limits[0];
+            var gap = BOTTOM_SLOT_GAP;
+            var rowFont = null;
+            var measured = measureBottomRow(dc, row, values, icons, uniformFont, gap, rowFont);
+            var slots = measured[0];
+            if (slots.size() == 0) { continue; }
+            // The equal gaps are the point of this layout, so they give way first (12 -> 8),
+            // before the row is allowed to change anything the eye reads.
+            while (measured[2] > span && gap > BOTTOM_SLOT_GAP_MIN) {
+                gap -= 2;
+                measured = measureBottomRow(dc, row, values, icons, uniformFont, gap, rowFont);
+            }
+            // Still wider than the space between the numerals: drop to the next font size that
+            // fits, largest first so the change is as small as it can be, and keep the tighter
+            // gap if that is what makes it fit.
+            if (measured[2] > span) {
+                for (var f = 1; f < mMetricFonts.size(); f += 1) {
+                    var attempt = measureBottomRow(dc, row, values, icons, uniformFont, BOTTOM_SLOT_GAP, mMetricFonts[f]);
+                    if (attempt[2] <= span) {
+                        gap = BOTTOM_SLOT_GAP;
+                        rowFont = mMetricFonts[f];
+                        measured = attempt;
+                        break;
+                    }
+                    attempt = measureBottomRow(dc, row, values, icons, uniformFont, BOTTOM_SLOT_GAP_MIN, mMetricFonts[f]);
+                    if (attempt[2] <= span) {
+                        gap = BOTTOM_SLOT_GAP_MIN;
+                        rowFont = mMetricFonts[f];
+                        measured = attempt;
+                        break;
+                    }
+                }
+            }
+            slots = measured[0];
+            var widths = measured[1];
+            var blockWidth = measured[2];
             var left = 227 - blockWidth / 2;
-            if (left + blockWidth > limits[1]) { left = limits[1] - blockWidth; }
-            if (left < limits[0]) { left = limits[0]; }
+            if (blockWidth <= span) {
+                if (left + blockWidth > limits[1]) { left = limits[1] - blockWidth; }
+                if (left < limits[0]) { left = limits[0]; }
+            }
+            // Nothing fits even then: stay centred on the dial, so both ends give the same
+            // little room instead of one end hiding under a numeral.
             var cursor = left;
             for (var k = 0; k < slots.size(); k += 1) {
                 var i = slots[k];
@@ -871,8 +926,8 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
                 if (metricIndex >= values.size()) { metricIndex = i; }
                 var icon = complicationIcon(metricIndex, icons[metricIndex]);
                 // The lane is exactly the measured width, so the layout above stands as is.
-                drawPackedMetricWithFont(dc, cursor + widths[k] / 2, y, widths[k], icon, complicationText(metricIndex, values[metricIndex]), color, lowPower ? color : metricAccent(icon), metricFont(metricIndex, uniformFont), complicationSubtitle(metricIndex), [cursor, cursor + widths[k]], subtitlePlaceFor(metricIndex));
-                cursor += widths[k] + BOTTOM_SLOT_GAP;
+                drawPackedMetricWithFont(dc, cursor + widths[k] / 2, y, widths[k], icon, complicationText(metricIndex, values[metricIndex]), color, lowPower ? color : metricAccent(icon), metricFont(metricIndex, rowFont != null ? rowFont : uniformFont), complicationSubtitle(metricIndex), [cursor, cursor + widths[k]], subtitlePlaceFor(metricIndex));
+                cursor += widths[k] + gap;
             }
         }
         for (var i = 0; i < 6; i += 1) {
