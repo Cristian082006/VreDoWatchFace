@@ -335,6 +335,27 @@ module DecisionTests {
         check(rSoon[:chance] == null, "chance-only condition invented a percentage");
         check(rSoon[:when] != null && rSoon[:when].equals("soon"), "chance-only condition is not 'soon'");
 
+        // An hour that announces rain with 0 % contradicts itself and is not a forecast of
+        // anything: the next hour that does carry a percentage answers instead.
+        var zeroHour = {:t => 3600, :c => Weather.CONDITION_RAIN, :p => 0, :h => "22:00"};
+        var realHour = {:t => 9 * 3600, :c => Weather.CONDITION_RAIN, :p => 15, :h => "06:00"};
+        var cloudy = {:c => Weather.CONDITION_CLOUDY, :p => 0, :stale => false};
+        var rHours = WeatherClass.decide(cloudy, [zeroHour, realHour], days, WINDOW);
+        check(rHours[:hour] != null && rHours[:hour].equals("06:00"),
+                "a 0 % rain hour was announced instead of the next real one");
+        check(rHours[:chance] != null && rHours[:chance] == 15,
+                "the 0 % rain hour set the percentage");
+        check(rHours[:when] != null && rHours[:when].equals("in 9h"), "wrong hour countdown");
+        checkDecision("zero% hour", cloudy, [zeroHour, realHour], days, rHours);
+
+        // With nothing at all to announce, the slot still names a sky rather than going empty.
+        var dryHours = [{:t => 3600, :c => Weather.CONDITION_CLOUDY, :p => 0, :h => "22:00"}];
+        var oldWet = {:c => Weather.CONDITION_RAIN, :p => 0, :stale => true};
+        var rSky = WeatherClass.decide(oldWet, dryHours, [], WINDOW);
+        check(rSky[:whenLabel] != null, "the slot was left with nothing to say");
+        check(rSky[:whenLabel].equals("Cloudy"), "the sky was not taken from the nearest hour");
+        checkDecision("sky fallback", oldWet, dryHours, [], rSky);
+
         logger.debug("regressions checked");
         return true;
     }
