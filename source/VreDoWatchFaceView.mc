@@ -15,7 +15,7 @@ using Toybox.WatchUi;
 using Toybox.Weather;
 
 class VreDoWatchFaceView extends WatchUi.WatchFace {
-    const APP_VERSION = "v1.7.28";
+    const APP_VERSION = "v1.7.29";
 
     // How far ahead the watch looks for the next precipitation; the likelihood thresholds
     // themselves live in WeatherClass, next to the classification they belong to.
@@ -152,6 +152,9 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     // its glyph, so a long value stops before the digits instead of running under them.
     const NUMERAL_CLEAR_Y = 40;
     const NUMERAL_CLEAR_X = 40;
+    // The location line keeps a smaller margin: it is a quiet label, and the numerals 7 and 5
+    // stand close together, so a value-sized gap would shrink the name for no reason.
+    const LOCATION_NUMERAL_CLEAR_X = 16;
     const WEATHER_REFRESH_MS = 60000;
     const WEATHER_RETRY_MS = 5000;
     const POSITION_REFRESH_MS = 300000;
@@ -778,6 +781,12 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     // The dial numerals sit on a ring; a row of values must not run into the numerals that
     // share its height. Returns the [left, right] limits that row has to respect.
     function bottomRowLimits(y) {
+        return bottomRowLimitsFor(y, NUMERAL_CLEAR_X);
+    }
+
+    // Same, with the margin a numeral keeps for itself given explicitly: the location line is
+    // allowed to sit closer to the numerals than a complication value is.
+    function bottomRowLimitsFor(y, clearX) {
         var mid = 227;
         var radius = mid - 33;
         var numerals = ["12", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"];
@@ -793,10 +802,10 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
             // centre is merely near the row (a numeral one band above leaves the width free).
             if (nx < mid - 40) {
                 if (ny < y - NUMERAL_CLEAR_Y || ny > y + NUMERAL_CLEAR_Y) { continue; }
-                if (nx + NUMERAL_CLEAR_X > left) { left = nx + NUMERAL_CLEAR_X; }
+                if (nx + clearX > left) { left = nx + clearX; }
             } else if (nx > mid + 40) {
                 if (ny < y - NUMERAL_CLEAR_Y || ny > y + NUMERAL_CLEAR_Y) { continue; }
-                if (nx - NUMERAL_CLEAR_X < right) { right = nx - NUMERAL_CLEAR_X; }
+                if (nx - clearX < right) { right = nx - clearX; }
             }
         }
         return [left, right];
@@ -1192,16 +1201,23 @@ class VreDoWatchFaceView extends WatchUi.WatchFace {
     function drawBottomLocation(dc, weather, lowPower, color) {
         var place = weatherLocation(weather);
         var iconColor = lowPower ? color : 0xD5DCE1;
-        var slotWidth = 180;
+        var y = 385;
         var iconWidth = 24;
         var gap = 5;
-        var selectedFont = fitTextFont(dc, place, slotWidth - iconWidth - gap, mLocationFont);
+        // The location sits in the same band as the numerals 7 and 5, so it follows the rule of
+        // the complication rows: it never runs under them and only loses a font size when the
+        // name is too long to fit between them.
+        var limits = bottomRowLimitsFor(y, LOCATION_NUMERAL_CLEAR_X);
+        var span = limits[1] - limits[0];
+        var selectedFont = fitTextFont(dc, place, span - iconWidth - gap, mLocationFont);
         var textWidth = dc.getTextWidthInPixels(place, selectedFont);
         var groupWidth = iconWidth + gap + textWidth;
         var groupLeft = 227 - groupWidth / 2;
-        drawLocationIcon(dc, groupLeft + iconWidth / 2, 385, iconColor);
+        if (groupLeft + groupWidth > limits[1]) { groupLeft = limits[1] - groupWidth; }
+        if (groupLeft < limits[0]) { groupLeft = limits[0]; }
+        drawLocationIcon(dc, groupLeft + iconWidth / 2, y, iconColor);
         dc.setColor(iconColor, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(groupLeft + iconWidth + gap, 385, selectedFont, place, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(groupLeft + iconWidth + gap, y, selectedFont, place, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     function metricAccent(icon) {
